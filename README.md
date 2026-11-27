@@ -142,4 +142,4 @@ Ideas a futuro, por prioridad:
 
 ## Licencia
 
-Código abierto bajo licencia [MIT](LICENSE): podés usarlo, copiarlo y modificarlo libremente.
+Código público bajo licencia [PolyForm Noncommercial 1.0.0](LICENSE): podés usarlo, copiarlo y modificarlo gratis, sin fines comerciales.
