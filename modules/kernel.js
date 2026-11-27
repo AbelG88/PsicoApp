@@ -350,13 +350,15 @@ CX.item=(act,data,title,sub,right)=>`<div class="item" data-act="${act}"${Object
 
 /* ---------- copia de seguridad completa (núcleo + bóveda) ---------- */
 CX.backupBlob=async function(){
-  const core=JSON.parse(localStorage.getItem(LS));
+  const core=await portableCore();
   const vault=CX.vault.ok?(await CX.vault.raw()).map(r=>{const o={...r};delete o.dirty;return o}):[];
   return JSON.stringify({app:'consultorio',v:2,date:today(),core,vault});
 };
 CX.backup=async function(share){
-  S.settings.lastBackup=today();CX.log('copia');await save();
-  const txt=await CX.backupBlob(),name=`consultorio-backup-${today()}.json`;
+  let txt;
+  try{txt=await CX.backupBlob()}catch(e){if(e&&e.message==='cancel')return;throw e}
+  S.settings.lastBackup=today();S.settings.bkSnooze='';CX.log('copia');await save();
+  const name=`consultorio-backup-${today()}.json`;
   if(share)await CX.shareFile(name,txt,'application/json');else download(name,txt,'application/json');
   render();
 };

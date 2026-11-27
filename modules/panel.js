@@ -32,7 +32,7 @@ CX.def('panel',{
       ${CX.item('x:go',{p:'panel:copia'},'Copia de seguridad',st.lastBackup?'Última: '+CX.fdate(st.lastBackup):'<span class="warnt">Todavía no hiciste ninguna</span>')}
       ${groups.filter(g=>g.sec==='datos').map(g=>CX.item('x:go',{p:g.p},esc(g.title),g.sub?g.sub():'')).join('')}
       ${CX.item('x:go',{p:'panel:log'},'Registro de actividad','Entradas, copias y exportaciones')}
-      <div class="row wrap" style="margin-top:18px"><button class="sec" data-act="chpass">Cambiar clave</button><button class="sec" data-act="lock">Bloquear ahora</button></div>
+      <div class="row wrap" style="margin-top:18px"><button class="sec" data-act="chpass">${SALT?'Cambiar clave':'Proteger con clave'}</button>${SALT?'<button class="sec" data-act="nopass">Quitar clave</button><button class="sec" data-act="lock">Bloquear ahora</button>':''}</div>
       ${groups.filter(g=>g.sec==='pie').map(g=>`<h3 class="sec">${esc(g.head||'')}</h3>`+CX.item('x:go',{p:g.p},esc(g.title),g.sub?g.sub():'')).join('')}
       <p class="mut" style="margin-top:22px">Consultorio ${CX.v}</p>`;
     }},
@@ -83,7 +83,10 @@ CX.def('panel',{
       const used=(localStorage.getItem(LS)||'').length,pctUsed=Math.min(100,Math.round(used/4500000*100));
       return CX.head('Copia de seguridad')+`
       <div class="sub" style="margin-top:14px">Última copia</div><div class="big ${age===null||age>=15?'warnt':''}">${age===null?'Nunca':age===0?'Hoy':`Hace ${age} día${age===1?'':'s'}`}</div>
-      <p class="mut">La copia es un archivo cifrado con tu clave. Incluye pacientes, turnos, cobros${CX.vault.ok?', historia clínica':''} y ajustes. Guardala fuera del teléfono: en Drive, o mandátela por mail.</p>
+      <p class="mut">La copia es un archivo cifrado. ${SALT?'Se abre con tu clave.':'Al hacerla te pide una clave para la copia: es la que vas a usar para restaurarla.'} Incluye pacientes, turnos, cobros${CX.vault.ok?', historia clínica':''} y ajustes. <b>Guardala fuera del teléfono</b>: en Drive, o mandátela por mail.</p>
+      ${SALT?'':'<div class="banner">Estás usando la app sin clave: los datos solo están en este dispositivo. Si se borran los datos del navegador o perdés el teléfono, <b>la copia es lo único que te los devuelve</b>.</div>'}
+      <label class="mut" style="display:block;margin-top:14px">Recordarme hacer una copia</label>
+      <select data-xchg="panel:bkf">${BK_FREQ.map(([d,l])=>`<option value="${d}"${backupEvery()===d&&!st.bkOff?' selected':''}>${l}</option>`).join('')}<option value="0"${st.bkOff?' selected':''}>No recordarme</option></select>
       <div class="btns"><button data-act="x:panel:share">Enviar copia</button><button class="sec" data-act="x:panel:down">Descargar</button></div>
       <button class="lnk" data-act="import">Restaurar una copia</button>
       <input type="file" id="imp" accept=".json,application/json" hidden>
@@ -91,7 +94,7 @@ CX.def('panel',{
       <div class="hbar${pctUsed>80?' bad':pctUsed>60?' warn':''}"><i style="width:${Math.max(1,pctUsed)}%"></i></div>
       <div class="sub" style="margin-top:6px">${pctUsed}% del espacio para turnos y cobros${CX.vault.ok?'. La historia clínica se guarda aparte y no tiene este límite.':''}</div>
       <h3 class="sec">Importante</h3>
-      <p class="mut">Sin tu clave no se puede abrir la copia: nadie puede recuperarla por vos. Cada copia se abre con la clave que tenías cuando la hiciste.</p>`;
+      <p class="mut">Sin la clave de la copia no se puede abrir: nadie puede recuperarla por vos. Cada copia se abre con la clave que tenías (o que pusiste) cuando la hiciste.</p>`;
     }},
     log:{view(){
       const L={entrar:'Entró a la app',copia:'Hizo una copia de seguridad',restaurar:'Restauró una copia',hc_ver:'Abrió una historia clínica',hc_exp:'Exportó una historia clínica',hc_nota:'Firmó una nota clínica',pac_exp:'Exportó los datos de un paciente',nube:'Sincronizó con la nube',aumento:'Aplicó un aumento de aranceles'};
@@ -119,6 +122,7 @@ CX.def('panel',{
     prof(d,t){t.closest('.pills').querySelectorAll('.pill').forEach(b=>b.classList.toggle('on',b===t));t.closest('form').elements.prof.value=d.v}
   },
   chg:{
+    async bkf(t){const n=+t.value;if(n){S.settings.bkEvery=n;S.settings.bkOff=false}else S.settings.bkOff=true;await save();render()},
     async mod(t){S.x.mods[t.dataset.id]=t.checked;await save();render()},
     pctin(t){const f=t.form;CX.page().args={pct:+f.elements.pct.value,red:+f.elements.red.value}}
   },

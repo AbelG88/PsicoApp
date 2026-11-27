@@ -144,6 +144,7 @@ const NUBE={
   },
   /* primera activación en un dispositivo que ya tiene datos */
   async activar(){
+    if(!SALT){alert('Para usar el Modo online primero poné una clave: Panel → Proteger con clave. Con ella se cifran tus datos antes de subirlos.');return}
     if(!await NUBE.session())return CX.sheet('nube:login',{});
     const core=await NUBE.getCore();
     let same=false;

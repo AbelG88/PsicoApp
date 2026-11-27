@@ -140,6 +140,20 @@ async function decryptObj(key,{iv,ct}){
   return JSON.parse(dec.decode(pt));
 }
 
+/* ---------- llave del dispositivo (modo sin clave) ---------- */
+function dkOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('consultorio_dk',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function deviceKey(create){
+  const db=await dkOpen();
+  try{
+    const got=await new Promise((res,rej)=>{const q=db.transaction('k').objectStore('k').get('main');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)});
+    if(got||!create)return got;
+    const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    await new Promise((res,rej)=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(key,'main');t.oncomplete=res;t.onerror=()=>rej(t.error)});
+    return key;
+  }finally{db.close()}
+}
+const isDevice=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}').mode==='device'}catch(_){return false}};
+
 /* ---------- estado ---------- */
 let S=null,KEY=null,SALT=null;
 const blank=()=>({patients:[],sessions:[],payments:[],fin:[],settings:{name:'',chargeLate:true,chargeAbsent:true,lastBackup:'',montos:[],montosInit:false,lastMethod:'',matricula:'',cuit:'',alias:''}});
@@ -150,7 +164,7 @@ const OSLAB={pend:'Sin presentar',pres:'Presentada',cobr:'Cobrada por la obra so
 
 async function save(){
   const blob=await encryptObj(KEY,S);
-  localStorage.setItem(LS,JSON.stringify({v:1,salt:b64(SALT),...blob}));
+  localStorage.setItem(LS,JSON.stringify(SALT?{v:1,salt:b64(SALT),...blob}:{v:2,mode:'device',...blob}));
 }
 function migrate(){
   const d=blank();
@@ -168,17 +182,39 @@ function migrate(){
 }
 async function unlock(pass){
   const raw=localStorage.getItem(LS);
-  if(!raw){ // primera vez
-    SALT=crypto.getRandomValues(new Uint8Array(16));
-    KEY=await deriveKey(pass,SALT);S=blank();await save();return true;
+  if(!raw){ // primera vez: sin clave (pass===null) o con clave
+    if(pass===null){SALT=null;KEY=await deviceKey(true)}
+    else{SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(pass,SALT)}
+    S=blank();await save();return true;
   }
   const o=JSON.parse(raw);
+  if(o.mode==='device'){
+    const key=await deviceKey(false);
+    if(!key)throw new Error('nokey');
+    try{S=await decryptObj(key,o)}catch(_){throw new Error('nokey')}
+    SALT=null;KEY=key;migrate();return true;
+  }
   const salt=unb64(o.salt);
   const key=await deriveKey(pass,salt);
   try{S=await decryptObj(key,o);}catch(e){return false;}
   SALT=salt;KEY=key;
   migrate();
   return true;
+}
+
+/* copia portable: sin clave en el dispositivo, la copia se cifra con una clave propia */
+async function portableCore(){
+  const raw=JSON.parse(localStorage.getItem(LS));
+  if(raw.salt)return raw;
+  let pw='';
+  for(;;){
+    pw=prompt('Poné una clave para esta copia (mínimo 6 caracteres). La vas a necesitar para restaurarla en cualquier dispositivo. Si la olvidás, la copia no se puede abrir:');
+    if(pw===null)throw new Error('cancel');
+    if(pw.length>=6)break;
+    alert('La clave tiene que tener al menos 6 caracteres.');
+  }
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  return {v:1,salt:b64(salt),...await encryptObj(await deriveKey(pw,salt),S)};
 }
 
 /* ---------- lógica ---------- */
@@ -207,6 +243,16 @@ const first=p=>p.name.trim().split(/\s+/)[0];
 const sign=()=>S.settings.name?`\n${S.settings.name}`:'';
 const pending=()=>S.sessions.filter(s=>s.status==='prog'&&s.date<today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 const backupAge=()=>S.settings.lastBackup?daysBetween(S.settings.lastBackup,today()):null;
+const BK_FREQ=[[7,'Cada semana'],[14,'Cada 2 semanas'],[30,'Cada mes']];
+const backupEvery=()=>+S.settings.bkEvery||7;
+/* ¿toca avisar? Desde la última copia, o desde que empezaste a cargar datos si nunca hiciste una */
+function backupDue(){
+  const st=S.settings;if(!S.patients.length||st.bkOff)return false;
+  if(st.bkSnooze&&st.bkSnooze>today())return false;
+  if(st.lastBackup)return backupAge()>=backupEvery();
+  if(!st.bkSince){st.bkSince=today();return false}
+  return daysBetween(st.bkSince,today())>=(SALT?3:1);
+}
 const monthCount=(pid,ym)=>S.sessions.filter(s=>s.pid===pid&&s.status==='asistio'&&s.date.startsWith(ym)).length;
 const limitDate=(f,ym)=>{
   if(!f.diaLimite)return '';
@@ -345,6 +391,20 @@ function render(){
 }
 function lockView(){
   const first=!localStorage.getItem(LS);
+  if(isDevice()){
+    if(!ui.nokey)return `<div class="lock"><h1>Consultorio</h1><p class="mut">Abriendo…</p></div>`;
+    return `<div class="lock"><h1>Consultorio</h1><p class="err" style="text-align:left">No se pueden abrir los datos de este dispositivo: el navegador borró la llave que los protege (pasa al borrar los datos del sitio).</p>
+    <p class="mut">Si tenés una copia de seguridad, restaurala.</p>
+    <button style="width:100%" data-act="import">Restaurar una copia</button><input type="file" id="imp" accept=".json,application/json" hidden></div>`;
+  }
+  if(first)return `<div class="lock"><h1>Consultorio</h1>
+  <p class="mut">Tus datos quedan guardados y cifrados en este dispositivo. Podés agregar una clave si querés protegerlos más.</p>
+  <form data-form="unlock"><p class="err">${esc(ui.err)}</p><button style="width:100%">Empezar</button></form>
+  <details style="margin-top:22px;text-align:left"><summary class="mut" style="cursor:pointer">Prefiero proteger con una clave</summary>
+  <form data-form="unlock" style="margin-top:10px"><input type="password" name="p" autocomplete="off" placeholder="Clave (mínimo 6 caracteres)" required minlength="6">
+  <input type="password" name="p2" placeholder="Repetir clave" required style="margin-top:8px">
+  <p class="mut" style="margin:.6em 0">Si la olvidás, no se pueden recuperar los datos.</p><button class="sec" style="width:100%">Crear con clave y entrar</button></form></details>
+  <p class="mut" style="margin-top:18px;text-align:left"><b>Importante:</b> sin clave, si se borran los datos del navegador se pierde todo. Por eso la app te va a recordar hacer copias de seguridad.</p></div>`;
   return `<div class="lock"><h1>Consultorio</h1>
   <p class="mut">${first?'Elegí una clave para proteger tus datos (mínimo 6 caracteres). Si la olvidás, no se pueden recuperar.':'Ingresá tu clave'}</p>
   <form data-form="unlock"><input type="password" name="p" autocomplete="off" placeholder="Clave" required minlength="${first?6:1}" autofocus>
@@ -404,7 +464,7 @@ function hoyView(){
   const n=list.length,m=list.filter(s=>s.status==='prog').length;
   const pend=pending(),age=backupAge();
   const pendBanner=pend.length?`<div class="banner warn">Tenés <b>${pend.length}</b> turno${pend.length>1?'s':''} pasado${pend.length>1?'s':''} sin cerrar (siguen como "Programado" y no se cuentan).<div class="row"><button class="sm" data-act="gopend">Revisar</button></div></div>`:'';
-  const bkBanner=S.patients.length&&(age===null||age>=15)?`<div class="banner">${age===null?'Todavía no descargaste ninguna copia de seguridad.':`Hace <b>${age}</b> días que no descargás una copia de seguridad.`}<div class="row"><button class="sm" data-act="export">Descargar copia</button></div></div>`:'';
+  const bkBanner=backupDue()?`<div class="banner warn">${age===null?'Todavía no hiciste ninguna copia de seguridad.':`Hace <b>${age}</b> días que no hacés una copia de seguridad.`}${SALT?'':' Sin clave, si se borran los datos del navegador se pierde todo.'}<div class="row"><button class="sm" data-act="export">Hacer copia ahora</button><button class="lnk" data-act="bksnooze">Recordármelo mañana</button></div></div>`:'';
   const renBanner=isToday?renewBanner():'';
   const rows=list.map(s=>{const p=pat(s.pid);if(!p)return '';
     const late=s.status==='prog'&&s.date<today();
@@ -600,7 +660,7 @@ function ajustesView(){
   <div class="box"><p class="mut" style="margin-top:0">${st.lastBackup?'Última copia: '+esc(st.lastBackup.split('-').reverse().join('/'))+'.':'Todavía no hiciste ninguna copia.'}</p><p class="mut">Tus datos viven solo en este teléfono. Si borrás los datos del navegador o perdés el equipo, se pierden. Descargá una copia cifrada seguido y guardala en Drive o mandátela por mail.</p>
   <div class="row wrap"><button data-act="export">Descargar copia</button><button class="sec" data-act="import">Restaurar copia</button></div>
   <input type="file" id="imp" accept=".json,application/json" hidden></div>
-  <div class="row wrap" style="margin-top:14px"><button class="sec" data-act="chpass">Cambiar clave</button><button class="sec" data-act="lock">Bloquear ahora</button></div>`;
+  <div class="row wrap" style="margin-top:14px"><button class="sec" data-act="chpass">${SALT?'Cambiar clave':'Proteger con clave'}</button>${SALT?'<button class="sec" data-act="nopass">Quitar clave</button><button class="sec" data-act="lock">Bloquear ahora</button>':''}</div>`;
 }
 
 function modalView(){
@@ -680,9 +740,13 @@ function modalView(){
     <details class="more"${dr.note?' open':''}><summary>+ Agregar nota</summary><input name="note" value="${esc(dr.note)}" placeholder="Nota (opcional)"></details>
     ${btns()}</form>`;
   }else if(m.t==='pass'){
-    inner=`<h1 class="sm">Cambiar clave</h1><form data-form="pass"><label>Clave nueva (mínimo 6 caracteres)</label><input type="password" name="p" minlength="6" required>
+    inner=`<h1 class="sm">${SALT?'Cambiar clave':'Proteger con clave'}</h1><form data-form="pass"><label>Clave nueva (mínimo 6 caracteres)</label><input type="password" name="p" minlength="6" required>
     <label>Repetir</label><input type="password" name="p2" required><p class="err">${esc(ui.err)}</p>
-    <div class="btns"><button>Cambiar</button><button type="button" class="sec" data-act="close">Cancelar</button></div></form>`;
+    <div class="btns"><button>${SALT?'Cambiar':'Poner clave'}</button><button type="button" class="sec" data-act="close">Cancelar</button></div></form>`;
+  }else if(m.t==='nopass'){
+    inner=`<h1 class="sm">Quitar clave</h1><p class="mut">La app va a abrir directo, sin pedir clave. Los datos siguen cifrados en este dispositivo, pero si se borran los datos del navegador se pierden: hacé copias de seguridad.</p>
+    <form data-form="nopass"><label>Tu clave actual</label><input type="password" name="p" required><p class="err">${esc(ui.err)}</p>
+    <div class="btns"><button>Quitar clave</button><button type="button" class="sec" data-act="close">Cancelar</button></div></form>`;
   }
   return `<div class="modal" data-act="bg"><div class="sheet">${inner}</div></div>`;
 }
@@ -832,9 +896,14 @@ document.addEventListener('click',async e=>{
   else if(a==='delmonto'){S.settings.montos=(S.settings.montos||[]).filter(x=>x.v!==+d.v);await go()}
   else if(a==='lock'){lock()}
   else if(a==='chpass'){ui.err='';ui.modal={t:'pass'};render()}
+  else if(a==='nopass'){
+    if(window.NUBE&&NUBE.meta&&NUBE.meta().on){alert('Con el Modo online activo la clave es obligatoria. Desactivá el modo online primero.');return}
+    ui.err='';ui.modal={t:'nopass'};render();
+  }
+  else if(a==='bksnooze'){S.settings.bkSnooze=addDays(today(),1);await save();render()}
   else if(a==='export'){
     S.settings.lastBackup=today();await save();
-    download(`consultorio-backup-${today()}.json`,localStorage.getItem(LS),'application/json');render();
+    download(`consultorio-backup-${today()}.json`,JSON.stringify(await portableCore()),'application/json');render();
   }
   else if(a==='import'){document.getElementById('imp').click()}
 });
@@ -895,9 +964,9 @@ document.addEventListener('submit',async e=>{
   const f=e.target,k=f.dataset.form,v=Object.fromEntries(new FormData(f));
   if(k==='unlock'){
     const first=!localStorage.getItem(LS);
-    if(first&&v.p!==v.p2){ui.err='Las claves no coinciden';render();return}
+    if(first&&v.p!==undefined&&v.p!==v.p2){ui.err='Las claves no coinciden';render();return}
     try{
-      if(await unlock(v.p)){ui.locked=false;ui.err='';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}render()}
+      if(await unlock(first&&v.p===undefined?null:v.p)){ui.locked=false;ui.err='';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}render()}
       else{ui.err='Clave incorrecta';render()}
     }catch(_){ui.err='No se pudo abrir (¿datos dañados?)';render()}
   }
@@ -954,10 +1023,25 @@ document.addEventListener('submit',async e=>{
   else if(k==='monto'){learn(+v.m);await go()}
   else if(k==='pass'){
     if(v.p!==v.p2){ui.err='Las claves no coinciden';render();return}
-    SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(v.p,SALT);ui.err='';ui.modal=null;await go();alert('Clave cambiada. Descargá una copia nueva: las anteriores usan la clave vieja.');
+    const was=!!SALT;
+    SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(v.p,SALT);ui.err='';ui.modal=null;await go();
+    alert(was?'Clave cambiada. Descargá una copia nueva: las anteriores usan la clave vieja.':'Listo: desde ahora la app pide la clave cuando pasás más de 10 minutos fuera de ella. Si la olvidás, no se recupera.');
+  }
+  else if(k==='nopass'){
+    let ok=false;
+    try{await decryptObj(await deriveKey(v.p,SALT),JSON.parse(localStorage.getItem(LS)));ok=true}catch(_){}
+    if(!ok){ui.err='Clave incorrecta';render();return}
+    KEY=await deviceKey(true);SALT=null;ui.err='';ui.modal=null;await go();
   }
 });
-function lock(){S=null;KEY=null;SALT=null;ui=freshUi();hideToast();render()}
+function lock(){S=null;KEY=null;SALT=null;ui=freshUi();hideToast();render();if(isDevice())autoEnter()}
+/* sin clave: se abre sola con la llave del dispositivo */
+async function autoEnter(){
+  if(!isDevice())return;
+  try{
+    if(await unlock(null)){ui.locked=false;ui.err='';ui.nokey=false;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}render()}
+  }catch(_){ui.nokey=true;render()}
+}
 /* deslizar a los costados cambia de día */
 let tx=0,ty=0,tOk=false;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOk=!ui.locked&&ui.tab==='hoy'&&!ui.modal&&!e.target.closest('input,select,textarea')},{passive:true});
@@ -969,7 +1053,7 @@ document.addEventListener('touchend',e=>{
 let hiddenAt=0;const LOCK_MS=600000; /* pide la clave tras 10 min fuera de la app */
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
-  if(!ui.locked&&hiddenAt&&Date.now()-hiddenAt>LOCK_MS)lock();
+  if(!ui.locked&&SALT&&hiddenAt&&Date.now()-hiddenAt>LOCK_MS)lock();
   hiddenAt=0;
 });
 
@@ -986,5 +1070,6 @@ render();
 <script src="modules/lic.js"></script>
 <script src="modules/ayuda.js"></script>
 <script src="modules/nube.js"></script>
+<script>autoEnter()</script>
 </body>
 </html>

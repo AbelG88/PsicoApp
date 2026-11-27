@@ -9,9 +9,8 @@ const fill=(sel,v)=>p.evaluate((sel,v)=>{const e=document.querySelector(sel);e.v
 const submit=async sel=>{await p.evaluate(sel=>document.querySelector(sel).requestSubmit(),sel);await L.sleep(700)};
 await p.goto('http://localhost:8124/');await L.sleep(500);
 ok(!(await p.$('.ayb')),'sin botón ? con la app bloqueada');
-await fill('input[name=p]','clave-larga-1');await fill('input[name=p2]','clave-larga-1');
 await p.evaluate(()=>{const c=document.querySelector('input[name=legal]');if(c)c.checked=true});
-await submit('form[data-form=unlock]');await L.sleep(800);
+await submit('form[data-form=unlock]');await L.sleep(1000);
 ok(!(await p.$('.ayb')),'sin botón ? durante el alta de profesión');
 await click('[data-act="x:panel:prof"]','Medicina');await fill('.gate input[name=name]','Dra. Prueba');
 await submit('form[data-form="x:panel:inicio"]');

@@ -9,10 +9,10 @@ const AY={
      Se escribe "sesión"; en las profesiones que usan "consulta" la app lo cambia sola. */
   T:[
     {id:'inicio',t:'Primeros pasos',s:'Clave, profesión y primeros datos',k:'empezar comenzar clave contraseña instalar pantalla inicio profesión nombre',h:`
-      <p>Consultorio guarda todo <b>en este dispositivo</b>, protegido con tu clave. No hace falta cuenta ni conexión para usarlo.</p>
+      <p>Consultorio guarda todo <b>en este dispositivo</b>, cifrado. No hace falta cuenta ni conexión para usarlo, y la clave es opcional.</p>
       <h3 class="sec">La primera vez</h3>
       <ol class="ayl">
-        <li><b>Elegí una clave</b> de al menos 6 caracteres y repetila. <span class="warnt">Si la olvidás no hay forma de recuperarla</span>, ni nosotros podemos: los datos están cifrados con ella.</li>
+        <li>En la primera pantalla tocá <b>Empezar</b>: la app abre directo, sin clave. Si preferís protegerla, abrí "Prefiero proteger con una clave" y elegí una de al menos 6 caracteres. <span class="warnt">Si la olvidás no hay forma de recuperarla.</span> Después podés ponerla o quitarla en Panel.</li>
         <li><b>Elegí tu profesión</b> y cómo querés que figure tu nombre. Eso adapta los nombres (sesión o consulta), las secciones de la historia clínica y las prestaciones de ejemplo.</li>
         <li><b>Prendé los módulos</b> que vas a usar. Después podés cambiarlos en Panel → Módulos.</li>
       </ol>
@@ -21,7 +21,7 @@ const AY={
         <li>Cargá tu primer paciente en la pestaña <b>Pacientes</b> (botón +).</li>
         <li>Agendá un turno en <b>Hoy</b> (botón +).</li>
         <li>Completá <b>Panel → Mis datos</b>: matrícula, CUIT, alias. Salen en recibos, constancias y mensajes de deuda.</li>
-        <li>Descargá tu primera <b>copia de seguridad</b> (Panel → Copia de seguridad).</li>
+        <li>Hacé tu primera <b>copia de seguridad</b> (Panel → Copia de seguridad). La app te lo recuerda cada semana.</li>
       </ol>
       <h3 class="sec">Usarla como una app</h3>
       <p><b>Android (Chrome):</b> menú ⋮ → "Instalar app" o "Agregar a pantalla principal".<br><b>iPhone (Safari):</b> botón Compartir → "Agregar a pantalla de inicio".</p>
@@ -157,22 +157,23 @@ const AY={
       </ul>`},
 
     {id:'copia',t:'Copia de seguridad y seguridad',s:'Backup, restaurar, clave, bloquear',k:'copia seguridad backup restaurar descargar clave cambiar bloquear perdi celular perdida datos cifrado',h:`
-      <div class="banner"><b>Tus datos viven solo en este dispositivo.</b> Si borrás los datos del navegador o perdés el equipo, se pierden. La copia es tu seguro.</div>
+      <div class="banner"><b>Tus datos viven solo en este dispositivo.</b> Si borrás los datos del navegador o perdés el equipo, se pierden. La copia es tu seguro, y la app te la recuerda: por defecto cada semana (podés cambiarlo acá).</div>
       <h3 class="sec">Hacer una copia</h3>
-      <p>Panel → <b>Copia de seguridad</b> → <b>Enviar copia</b> (la mandás por mail o la guardás en Drive) o <b>Descargar</b>. El archivo está <b>cifrado</b> con tu clave e incluye pacientes, turnos, cobros, historia clínica y ajustes. Guardala fuera del teléfono. La pantalla muestra hace cuántos días hiciste la última y cuánto espacio usa la app.</p>
+      <p>Panel → <b>Copia de seguridad</b> → <b>Enviar copia</b> (la mandás por mail o la guardás en Drive) o <b>Descargar</b>. El archivo está <b>cifrado</b>: se abre con tu clave, o, si usás la app sin clave, con una que ponés al hacer la copia. Incluye pacientes, turnos, cobros, historia clínica y ajustes. Guardala fuera del teléfono. La pantalla muestra hace cuántos días hiciste la última y cuánto espacio usa la app.</p>
       <h3 class="sec">Restaurar</h3>
       <p>Panel → Copia de seguridad → <b>Restaurar una copia</b> y elegí el archivo. Cada copia se abre con la clave que tenías cuando la hiciste.</p>
-      <h3 class="sec">Clave</h3>
+      <h3 class="sec">Clave (opcional)</h3>
       <ul class="ayl">
-        <li><b>Bloquear ahora</b> cierra la app hasta que vuelvas a poner la clave. Conviene hacerlo si dejás el teléfono a otra persona.</li>
-        <li><b>Cambiar clave</b>: después de cambiarla, descargá una copia nueva, porque las anteriores usan la clave vieja.</li>
+        <li>Por defecto la app abre sin clave. En Panel → <b>Proteger con clave</b> podés ponerla; <b>Quitar clave</b> la saca (te pide la actual).</li>
+        <li>Con clave, la app la pide cuando pasaste más de 10 minutos fuera de ella. <b>Bloquear ahora</b> la pide al instante.</li>
+        <li><b>Cambiar clave</b>: después, hacé una copia nueva, porque las anteriores usan la clave vieja.</li>
         <li><span class="warnt">La clave no se puede recuperar.</span> Anotala en un lugar seguro.</li>
       </ul>
       <h3 class="sec">Cambiás de teléfono</h3>
-      <p>En el teléfono viejo: Panel → Copia de seguridad → Enviar copia. En el nuevo: abrí la app, creá una clave y andá a Panel → Copia de seguridad → <b>Restaurar una copia</b>. Con el modo online, en cambio, alcanza con entrar con tu cuenta.</p>`},
+      <p>En el teléfono viejo: Panel → Copia de seguridad → Enviar copia. En el nuevo: abrí la app, tocá <b>Empezar</b> y andá a Panel → Copia de seguridad → <b>Restaurar una copia</b>; te pide la clave de esa copia. Con el modo online, en cambio, alcanza con entrar con tu cuenta.</p>`},
 
     {id:'online',t:'Modo online',s:'Usar la app en varios dispositivos',k:'online nube cuenta google facebook email sincronizar dispositivos celular tablet computadora supabase',h:`
-      <p>Módulo <b>Modo online</b>: guarda una copia <b>cifrada</b> de tus datos en la nube para usar Consultorio en el celular, la tablet y la computadora a la vez.</p>
+      <p>Módulo <b>Modo online</b> (necesita que hayas puesto una clave: Panel → Proteger con clave): guarda una copia <b>cifrada</b> de tus datos en la nube para usar Consultorio en el celular, la tablet y la computadora a la vez.</p>
       <h3 class="sec">Activarlo</h3>
       <ol class="ayl">
         <li>Panel → <b>Modo online</b>.</li>
@@ -204,8 +205,9 @@ const AY={
       <div class="box"><p class="mut" style="margin:0">Estos textos son modelos generales y no reemplazan el asesoramiento de un abogado ni lo que indique tu colegio profesional.</p></div>`},
 
     {id:'faq',t:'Problemas frecuentes',s:'Qué hago si…',k:'problema error no puedo olvide clave perdi datos no abre lento instalar incognito actualizar version ayuda contacto',h:`
-      <div class="box"><b>Olvidé mi clave</b><p class="mut" style="margin:.3em 0 0">No se puede recuperar. Si tenés una copia de seguridad, la clave que se pide al restaurarla es la que usabas cuando la hiciste. Por eso conviene anotarla.</p></div>
+      <div class="box"><b>Olvidé mi clave</b><p class="mut" style="margin:.3em 0 0">No se puede recuperar (solo si elegiste usar clave). Si tenés una copia de seguridad, la clave que se pide al restaurarla es la que usabas cuando la hiciste. Por eso conviene anotarla.</p></div>
       <div class="box"><b>Dice "Clave incorrecta" o "No se pudo abrir"</b><p class="mut" style="margin:.3em 0 0">Revisá mayúsculas y espacios. Si dice que los datos pueden estar dañados, restaurá una copia de seguridad.</p></div>
+      <div class="box"><b>Dice que no se pueden abrir los datos de este dispositivo</b><p class="mut" style="margin:.3em 0 0">Pasa cuando se borran los datos del navegador. Usá "Restaurar una copia" con tu última copia de seguridad.</p></div>
       <div class="box"><b>Perdí o cambié el teléfono</b><p class="mut" style="margin:.3em 0 0">Restaurá tu última copia de seguridad (o entrá con tu cuenta si usabas el modo online).</p></div>
       <div class="box"><b>No me deja cargar datos</b><p class="mut" style="margin:.3em 0 0">Si terminó la prueba de 30 días, la app queda en solo lectura. Activá tu licencia en Panel → Licencia.</p></div>
       <div class="box"><b>La historia clínica no guarda</b><p class="mut" style="margin:.3em 0 0">Si usás el modo incógnito del navegador, no puede guardarla. Abrí la app en una ventana normal.</p></div>
