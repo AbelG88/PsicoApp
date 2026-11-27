@@ -179,7 +179,7 @@ const NUBE={
 const _touch=CX.touch;CX.touch=function(){NUBE.gen++;_touch()};
 
 CX.def('nube',{
-  name:'Modo online',desc:'Tus datos cifrados en la nube para usar la app en varios dispositivos, con tu cuenta de Google, Facebook o email',defaultOn:true,
+  name:'Modo online',desc:'Tus datos cifrados en la nube para usar la app en varios dispositivos, con tu cuenta de Google, Facebook o email',defaultOn:false,
   panel:[{sec:'datos',title:'Modo online',p:'nube:home',sub:()=>{const m=NUBE.meta();return m.on?`<span class="dot${NUBE.state==='err'?' bad':''}"></span>Activo · ${esc(m.email||'')}`:'Usá la app en varios dispositivos'}}],
   pages:{
     home:{

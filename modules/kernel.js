@@ -46,8 +46,34 @@ CX.prof=()=>CX.PROFS[S&&S.x&&S.x.prof]||CX.PROFS.otro;
 CX.term=(pl)=>{const t=CX.prof().term;return pl?(t==='consulta'?'consultas':'sesiones'):t};
 
 /* ---------- registro de módulos ---------- */
-CX.def=function(id,m){m.id=id;CX.mods[id]=m;CX.order.push(id)};
-CX.on=id=>{const m=CX.mods[id];if(!m)return false;if(m.core)return true;const v=S&&S.x&&S.x.mods?S.x.mods[id]:undefined;return v===undefined?m.defaultOn!==false:!!v};
+/* Contrato de módulo. Campos (todos opcionales salvo name):
+   name, desc        texto que se ve en Panel → Módulos
+   core:true         módulo de sistema: siempre activo, no aparece en la lista (ayuda, legales, panel…)
+   deps:[ids]        módulos que necesita; si alguno está apagado, este tampoco funciona
+   tier:'free'|'paid' 'paid' = requiere prueba vigente o código firmado (ver lic.js); hoy todos son 'free'
+   sku, price, trial identificador, precio a mostrar y días de prueba (solo si es 'paid')
+   defaultOn         false = arranca apagado
+   tabs:[{id,label,order,view()}]      pestañas de la barra inferior que aporta
+   slots:{nombre(...ctx)=>html}         piezas de pantalla que se enganchan en la base (ver SLOTS)
+   panel, pages, sheets, acts, forms, chg, inp, inject, coreForms, boot   (como hasta ahora)
+   coreActs:{acción}(d,t,e)  coreChg:{nombre}(t)  coreSubmit:{form}(v,f)  coreModals:{tipo}(m)=>html
+                     toman acciones, cambios, formularios y hojas de la base cuyo dueño es el módulo
+   Los DATOS nunca se borran al apagar un módulo: solo deja de verse y de funcionar. */
+CX.def=function(id,m){m.id=id;m.deps=m.deps||[];m.tier=m.tier||'free';m.sku=m.sku||id;CX.mods[id]=m;CX.order.push(id)};
+CX.own=id=>{const m=CX.mods[id];if(!m)return false;if(m.core)return true;const v=S&&S.x&&S.x.mods?S.x.mods[id]:undefined;return v===undefined?m.defaultOn!==false:!!v};
+CX.ent=null; /* lic.js lo define: {ok,estado} según prueba o código del módulo */
+CX.why=id=>{const m=CX.mods[id];if(!m)return 'no existe';if(m.core)return '';if(!CX.own(id))return 'apagado';const d=m.deps.find(x=>!CX.on(x));if(d)return 'falta '+(CX.mods[d]?CX.mods[d].name:d);if(CX.ent&&!CX.ent(id).ok)return 'bloqueado';return ''};
+CX.on=id=>{const m=CX.mods[id];if(!m)return false;if(m.core)return true;return CX.why(id)===''};
+CX.dependents=id=>CX.order.filter(i=>CX.mods[i].deps.includes(id));
+/* Prende o apaga un módulo respetando dependencias: al prender, prende las que necesita;
+   al apagar, apaga las que dependen de él. Devuelve los OTROS módulos que cambiaron. */
+CX.setMod=function(id,on){
+  S.x.mods=S.x.mods||{};const ch=[];
+  const set=(i,v)=>{if(CX.own(i)!==v)ch.push(i);S.x.mods[i]=v};
+  if(on){const up=i=>{for(const d of CX.mods[i].deps)up(d);set(i,true)};up(id)}
+  else{const down=i=>{for(const x of CX.dependents(i))down(x);set(i,false)};down(id)}
+  return ch.filter(i=>i!==id);
+};
 CX.active=()=>CX.order.map(i=>CX.mods[i]).filter(m=>CX.on(m.id));
 CX.cfg=id=>{const c=S.x.cfg;return c[id]=c[id]||{}};
 CX.listen=(ev,fn)=>{(CX.listeners[ev]=CX.listeners[ev]||[]).push(fn)};
@@ -162,7 +188,13 @@ CX.stamp=function(){
 CX.touch=()=>{CX.dirty=true;try{localStorage.setItem('cx_dirty','1')}catch(_){}};
 
 /* ---------- envoltorios del núcleo ---------- */
-const _unlock=unlock,_save=save,_lock=lock,_render=render,_lockView=lockView;
+const _unlock=unlock,_save=save,_lock=lock,_render=render,_lockView=lockView,_modalView=modalView;
+/* hojas de la base que dibuja un módulo activo: coreModals:{tipo:(m)=>html} */
+modalView=function(){
+  const m=ui.modal;
+  if(m&&S&&S.x)for(const mod of CX.active()){const f=mod.coreModals&&mod.coreModals[m.t];if(f)return `<div class="modal" data-act="bg"><div class="sheet">${f(m)}</div></div>`}
+  return _modalView();
+};
 unlock=async function(pass){
   const ok=await _unlock(pass);
   if(ok)await CX.boot();
@@ -209,7 +241,16 @@ CX.refresh=async function(){
 };
 CX.sheet=function(t,args){CX.ui.modal={t,...(args||{})};ui.modal=null;render()};
 CX.close=function(){CX.ui.modal=null;render()};
-CX.nav=()=>`<nav>${[['hoy','Hoy'],['pac','Pacientes'],['plata','Plata']].map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</nav>`;
+/* ---------- pestañas y ganchos ----------
+   La base aporta Hoy y Pacientes. Cada módulo suma las suyas (Plata la trae "cobros").
+   Un gancho (slot) es un lugar de la base donde los módulos activos pueden agregar contenido. */
+CX.BASE_TABS=[{id:'hoy',label:'Hoy',order:10},{id:'pac',label:'Pacientes',order:20}];
+CX.tabs=()=>[...CX.BASE_TABS,...CX.active().flatMap(m=>(m.tabs||[]).map(t=>({...t,mod:m.id})))].sort((a,b)=>a.order-b.order);
+CX.tab=id=>CX.tabs().find(t=>t.id===id)||null;
+CX.slot=(name,...a)=>CX.slots(name,...a).join('');
+CX.slots=(name,...a)=>{const r=[];for(const m of CX.active().sort((x,y)=>((x.slotOrder&&x.slotOrder[name])??x.order??50)-((y.slotOrder&&y.slotOrder[name])??y.order??50))){const f=m.slots&&m.slots[name];if(f){try{const h=f(...a);if(h)r.push(h)}catch(e){console.error('[cx] slot',name,m.id,e)}}}return r};
+CX.collect=(name,...x)=>CX.active().flatMap(m=>{const f=m.slots&&m.slots[name];if(!f)return [];try{return f(...x)||[]}catch(e){console.error('[cx] collect',name,m.id,e);return []}});
+CX.nav=()=>`<nav>${CX.tabs().map(t=>`<button class="${ui.tab===t.id?'on':''}" data-act="tab" data-t="${t.id}">${t.label}</button>`).join('')}</nav>`;
 CX.modalHtml=function(){
   const m=CX.ui.modal;if(!m)return '';
   const [mod,name]=m.t.split(':');const def=CX.mods[mod]&&CX.mods[mod].sheets&&CX.mods[mod].sheets[name];
@@ -273,6 +314,10 @@ document.addEventListener('click',e=>{
   }
   const h=CX.intercept[a];
   if(h&&S&&S.x&&h(t.dataset,t,e)){e.stopPropagation();e.preventDefault()}
+  else if(S&&S.x){
+    /* acciones de la base (data-act sin prefijo) que atiende un módulo activo */
+    for(const m of CX.active()){const f=m.coreActs&&m.coreActs[a];if(f){e.stopPropagation();Promise.resolve(f(t.dataset,t,e)).catch(err=>{console.error('[cx] coreAct',a,err);toast('Algo falló. Probá de nuevo.')});return}}
+  }
 },true);
 CX.act=async function(name,d,t,e){
   try{
@@ -298,10 +343,17 @@ document.addEventListener('submit',e=>{
     const h=m.coreForms&&m.coreForms[k];
     if(h&&h(Object.fromEntries(new FormData(f)),f)===false){e.preventDefault();e.stopPropagation();return}
   }
+  /* formularios de la base que guarda un módulo activo */
+  for(const m of CX.active()){
+    const h=m.coreSubmit&&m.coreSubmit[k];
+    if(h){e.preventDefault();e.stopPropagation();Promise.resolve(h(Object.fromEntries(new FormData(f)),f)).catch(err=>{console.error('[cx] coreSubmit',k,err);toast('No se pudo guardar. Probá de nuevo.')});return}
+  }
 },true);
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='imp'){e.stopPropagation();if(t.files[0])CX.restore(t.files[0]);return}
+  const cc=t.dataset&&t.dataset.chg;
+  if(cc&&S&&S.x)for(const m of CX.active()){const f=m.coreChg&&m.coreChg[cc];if(f){e.stopPropagation();Promise.resolve(f(t,e)).catch(err=>console.error('[cx] coreChg',cc,err));return}}
   const c=t.dataset&&t.dataset.xchg;if(!c)return;
   e.stopPropagation();
   const i=c.indexOf(':'),mod=CX.mods[c.slice(0,i)],fn=mod&&mod.chg&&mod.chg[c.slice(i+1)];

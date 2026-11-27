@@ -44,6 +44,7 @@ const FAC={
 };
 
 CX.def('fac',{
+  deps:['cobros'],order:50,
   name:'Facturación y reportes',desc:'Facturas para ARCA con ayuda paso a paso, recibos, gastos, reportes y exportación a Excel',
   panel:[{sec:'fun',title:'Facturación: datos fiscales',p:'fac:cfg',sub:()=>{const c=FAC.cfg();return esc(FAC.COND[c.cond||'mono'])+(c.pv?' · punto de venta '+esc(c.pv):'')}}],
   pages:{

@@ -14,7 +14,8 @@ label{font-size:.85rem;color:#6d756f;display:block;margin-top:12px}.ok{color:#2b
 <label><input type="checkbox" id="rem" style="width:auto"> Recordarla en este navegador (solo en tu computadora personal)</label>
 <button class="sec" id="forget" type="button">Olvidar la clave guardada</button></div>
 <div class="box"><b>2. Datos del cliente</b>
-<label>Tipo de código</label><select id="tipo" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0"><option value="lic">Licencia (compra de la versión offline)</option><option value="don">Aporte voluntario</option></select>
+<label>Tipo de código</label><select id="tipo" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0"><option value="mod">Licencia de módulos (elegí cuáles)</option><option value="lic">Licencia de TODOS los módulos</option><option value="don">Aporte voluntario</option></select>
+<div id="modsw"><label>Módulos incluidos (ids separados por coma: cobros, os, hc, fac, agenda, nube)</label><input id="mods" placeholder="cobros, os"></div>
 <label>Nombre o email del cliente</label><input id="n" placeholder="Lic. Ana Pérez">
 <button id="gen">Generar código</button>
 <label>Código</label><textarea id="out" rows="5" readonly></textarea>
@@ -34,13 +35,13 @@ if(localStorage.getItem('cx_priv'))load(localStorage.getItem('cx_priv'));
 $('gen').onclick=async()=>{
   if(!KEY){alert('Primero cargá la clave privada.');return}
   const n=$('n').value.trim();if(!n){alert('Poné el nombre o email.');return}
-  const d=new Date(),data=new TextEncoder().encode(JSON.stringify({n,d:d.toISOString().slice(0,10),t:$('tipo').value}));
+  const d=new Date(),data=new TextEncoder().encode(JSON.stringify({n,d:d.toISOString().slice(0,10),t:$('tipo').value,...($('tipo').value==='mod'?{m:$('mods').value.split(',').map(x=>x.trim()).filter(Boolean)}:{})}));
   const sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},KEY,data));
   $('out').value='CX1.'+b64u(data)+'.'+b64u(sig);
 };
 $('copy').onclick=async()=>{
   if(!$('out').value)return;
-  const msg=$('tipo').value==='lic'?'¡Gracias por tu compra de Consultorio! Para activar tu licencia entrá a Panel → Licencia y pegá este código:\n\n'+$('out').value:'¡Gracias por tu aporte a Consultorio! Para que la app no te lo vuelva a pedir, entrá a Panel → Apoyar Consultorio y pegá este código:\n\n'+$('out').value;
+  const msg=$('tipo').value!=='don'?'¡Gracias por tu compra de Consultorio! Para activar tu licencia entrá a Panel → Licencias de módulos y pegá este código:\n\n'+$('out').value:'¡Gracias por tu aporte a Consultorio! Para que la app no te lo vuelva a pedir, entrá a Panel → Apoyar Consultorio y pegá este código:\n\n'+$('out').value;
   try{await navigator.clipboard.writeText(msg);$('copy').textContent='Copiado'}catch(_){prompt('Copiá:',msg)}
 };
 </script></body></html>

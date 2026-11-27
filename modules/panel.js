@@ -24,7 +24,7 @@ CX.def('panel',{
       ${CX.item('x:go',{p:'panel:datos'},'Mis datos',esc([st.name,st.matricula&&'Mat. '+st.matricula,st.cuit&&'CUIT '+st.cuit].filter(Boolean).join(' · ')||'Nombre, matrícula, CUIT, alias'))}
       ${CX.item('x:go',{p:'panel:srv'},'Prestaciones y valores',S.x.srv.length?esc(S.x.srv.map(s=>s.name).slice(0,3).join(', '))+(S.x.srv.length>3?'…':''):'Tipos de turno con duración y valor')}
       ${CX.item('x:go',{p:'panel:aumento'},'Aumentar aranceles','Subí todos los valores con un porcentaje')}
-      ${CX.item('x:panel:core',{},'Obras sociales, montos y cobro de ausencias','Ajustes generales')}
+      ${CX.item('x:panel:core',{},'Ajustes generales','Tu nombre y datos, clave y ajustes de los módulos')}
       <h3 class="sec">Funciones</h3>
       ${CX.item('x:go',{p:'panel:mods'},'Módulos',CX.order.map(i=>CX.mods[i]).filter(m=>!m.core).map(m=>`<span class="dot${CX.on(m.id)?'':' off'}"></span>${esc(m.name)}`).join(' &nbsp; '))}
       ${groups.filter(g=>g.sec==='fun').map(g=>CX.item('x:go',{p:g.p},esc(g.title),g.sub?g.sub():'')).join('')}
@@ -49,8 +49,17 @@ CX.def('panel',{
       <div class="btns"><button>Guardar</button><button type="button" class="sec" data-act="x:back">Cancelar</button></div></form>`;
     }},
     mods:{view(){
-      return CX.head('Módulos')+`<p class="sub">Prendé solo lo que usás. Apagar un módulo lo oculta, pero no borra sus datos.</p>
-      ${CX.order.map(i=>CX.mods[i]).filter(m=>!m.core).map(m=>`<label class="sw" style="margin:0;color:var(--ink);font-size:1rem"><div><div><b>${esc(m.name)}</b></div><div class="sub">${esc(m.desc||'')}</div></div><input type="checkbox" data-xchg="panel:mod" data-id="${m.id}"${CX.on(m.id)?' checked':''}></label>`).join('')}`;
+      const row=m=>{
+        const ent=CX.ent?CX.ent(m.id):{ok:true,estado:'incluido'};
+        const tag=m.tier==='paid'?` <span class="tag">${LIC.etiqueta(m.id)}</span>`:'';
+        const need=m.deps.length?`<div class="sub">Necesita: ${m.deps.map(d=>esc(CX.mods[d]?CX.mods[d].name:d)).join(', ')}</div>`:'';
+        const dis=CX.dependents(m.id).filter(d=>CX.on(d)).map(d=>esc(CX.mods[d].name));
+        const warn=CX.own(m.id)&&dis.length?`<div class="sub">Si lo apagás, también se apaga: ${dis.join(', ')}</div>`:'';
+        return `<label class="sw" style="margin:0;color:var(--ink);font-size:1rem"><div><div><b>${esc(m.name)}</b>${tag}</div><div class="sub">${esc(m.desc||'')}</div>${need}${warn}</div><input type="checkbox" data-xchg="panel:mod" data-id="${m.id}"${CX.own(m.id)&&ent.ok?' checked':''}></label>`;
+      };
+      return CX.head('Módulos')+`<p class="sub">Tu consultorio parte de una base: <b>agenda y pacientes</b>, siempre activa. Todo lo demás se suma con módulos. Apagar uno lo oculta, pero no borra sus datos.</p>
+      <div class="sw"><div><div><b>Agenda y pacientes</b></div><div class="sub">Turnos, asistencia, recordatorios por WhatsApp y ficha del paciente</div></div><span class="ok">✓ Base</span></div>
+      ${CX.order.map(i=>CX.mods[i]).filter(m=>!m.core).map(row).join('')}`;
     }},
     srv:{view(){
       return CX.head('Prestaciones y valores')+`<p class="sub">Son tus tipos de turno. Al agendar aparecen como botones y cargan solos el valor.</p>
@@ -123,14 +132,23 @@ CX.def('panel',{
   },
   chg:{
     async bkf(t){const n=+t.value;if(n){S.settings.bkEvery=n;S.settings.bkOff=false}else S.settings.bkOff=true;await save();render()},
-    async mod(t){S.x.mods[t.dataset.id]=t.checked;await save();render()},
+    async mod(t){
+      const id=t.dataset.id,on=t.checked;
+      if(on&&CX.ent&&!CX.ent(id).ok){render();return CX.sheet('lic:muro',{id})}
+      const ch=CX.setMod(id,on);
+      CX.emit('mods');await save();render();
+      if(ch.length)toast((on?'También se prendió: ':'También se apagó: ')+ch.map(i=>CX.mods[i].name).join(', '));
+    },
     pctin(t){const f=t.form;CX.page().args={pct:+f.elements.pct.value,red:+f.elements.red.value}}
   },
   forms:{
     async inicio(v){
       S.x.prof=v.prof||'otro';
       if(v.name)S.settings.name=v.name.trim();
-      for(const m of CX.order.map(i=>CX.mods[i]))if(!m.core)S.x.mods[m.id]=v['m_'+m.id]==='on';
+      const mods=CX.order.map(i=>CX.mods[i]).filter(m=>!m.core);
+      for(const m of mods)S.x.mods[m.id]=v['m_'+m.id]==='on';
+      for(const m of mods)if(S.x.mods[m.id])CX.setMod(m.id,true);   /* un módulo prendido arrastra los que necesita */
+      CX.emit('mods');
       CX.seed();await save();CX.advance();
     },
     async datos(v){
@@ -185,7 +203,7 @@ CX.gates.inicio=function(){
   <label>Profesión</label><div class="pills">${Object.entries(CX.PROFS).map(([k,p])=>`<button type="button" class="pill${k==='psico'?' on':''}" data-act="x:panel:prof" data-v="${k}">${esc(p.n)}</button>`).join('')}</div>
   <label>Tu nombre, como querés que figure</label><input name="name" value="${esc(S.settings.name)}" placeholder="Lic. / Dr. / Dra. …">
   <h3 class="sec">Qué vas a usar</h3>
-  <div class="sw"><div><div><b>Agenda, pacientes y cobros</b></div><div class="sub">Siempre activo</div></div><span class="ok">✓</span></div>
-  ${mods.map(m=>`<label class="sw" style="margin:0;color:var(--ink);font-size:1rem"><div><div><b>${esc(m.name)}</b></div><div class="sub">${esc(m.desc||'')}</div></div><input type="checkbox" name="m_${m.id}"${m.defaultOn!==false?' checked':''}></label>`).join('')}
+  <div class="sw"><div><div><b>Agenda y pacientes</b></div><div class="sub">Siempre activo. Lo demás se suma con módulos.</div></div><span class="ok">✓</span></div>
+  ${mods.map(m=>`<label class="sw" style="margin:0;color:var(--ink);font-size:1rem"><div><div><b>${esc(m.name)}</b></div><div class="sub">${esc(m.desc||'')}</div>${m.deps.length?`<div class="sub">Incluye: ${m.deps.map(d=>esc(CX.mods[d]?CX.mods[d].name:d)).join(', ')}</div>`:''}</div><input type="checkbox" name="m_${m.id}"${m.defaultOn!==false?' checked':''}></label>`).join('')}
   <button style="width:100%;margin-top:22px">Empezar</button></form></div>`;
 };

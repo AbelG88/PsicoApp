@@ -152,7 +152,7 @@ const AY={
         <li><b>Mis datos</b>: profesión, nombre, matrícula, CUIT, domicilio, teléfono, mail y alias. Aparecen en recibos, constancias, planillas y mensajes.</li>
         <li><b>Prestaciones y valores</b>: tus tipos de turno con duración y valor.</li>
         <li><b>Aumentar aranceles</b>: subís los valores con un porcentaje (5, 8, 10… o el que quieras) y elegís a cuánto redondear. Marcás qué actualizar: lo que paga cada paciente, las prestaciones, los turnos futuros ya agendados (todos o desde una fecha) y, solo si ya te confirmaron el aumento, lo que pagan las obras sociales. Te muestra ejemplos antes de aplicar y los turnos ya atendidos no cambian.</li>
-        <li><b>Módulos</b>: prendés solo lo que usás. <b>Apagar un módulo lo oculta pero no borra sus datos.</b></li>
+        <li><b>Módulos</b>: la base (agenda y pacientes) siempre está. Todo lo demás (cobros y deudas, obras sociales, facturación, historia clínica, modo online…) se prende o apaga acá. Algunos necesitan a otros: al prender uno se prende lo que necesita, y al apagarlo se apagan los que dependen de él. <b>Apagar un módulo lo oculta pero no borra sus datos.</b></li>
         <li><b>Registro de actividad</b>: entradas, copias y exportaciones.</li>
       </ul>`},
 
@@ -188,9 +188,9 @@ const AY={
       <p>La app te pregunta cuál usar. Antes de reemplazar uno, <b>descargá una copia</b> del dispositivo.</p>`},
 
     {id:'licencia',t:'Licencia y aportes',s:'Prueba, licencia, apoyar el proyecto',k:'licencia prueba vencida codigo activar aporte donacion apoyar pago solo lectura',h:`
-      <h3 class="sec">Licencia</h3>
-      <p>Los primeros <b>30 días</b> son de prueba con todo habilitado. Al terminar, la app queda en <b>solo lectura</b>: podés ver, buscar, imprimir y exportar todo (el acceso a la historia clínica nunca se bloquea), pero no cargar datos nuevos hasta activar la licencia.</p>
-      <p>Para activarla: Panel → <b>Licencia</b>, pegá tu código (empieza con CX1.) y tocá <b>Activar licencia</b>. Es un pago único y no vence.</p>
+      <h3 class="sec">Licencias por módulo</h3>
+      <p>La base (agenda y pacientes) es gratis y nunca se bloquea. Si un módulo pasa a ser de pago, tiene <b>30 días de prueba</b> y después se oculta hasta activarlo con un código. <b>Tus datos no se borran</b> y siempre podés exportar tu copia.</p>
+      <p>Para activar: Panel → <b>Licencias de módulos</b>, pegá tu código (empieza con CX1.) y tocá <b>Activar código</b>. Un código puede habilitar módulos sueltos o todos.</p>
       <h3 class="sec">Aportes</h3>
       <p>Si la app te ahorra tiempo, podés hacer un aporte voluntario desde Panel → <b>Apoyar Consultorio</b>. Con el comprobante recibís un código que desactiva el pedido.</p>
       <p class="mut">Los códigos se validan sin internet y no se pueden inventar.</p>`},
@@ -209,7 +209,7 @@ const AY={
       <div class="box"><b>Dice "Clave incorrecta" o "No se pudo abrir"</b><p class="mut" style="margin:.3em 0 0">Revisá mayúsculas y espacios. Si dice que los datos pueden estar dañados, restaurá una copia de seguridad.</p></div>
       <div class="box"><b>Dice que no se pueden abrir los datos de este dispositivo</b><p class="mut" style="margin:.3em 0 0">Pasa cuando se borran los datos del navegador. Usá "Restaurar una copia" con tu última copia de seguridad.</p></div>
       <div class="box"><b>Perdí o cambié el teléfono</b><p class="mut" style="margin:.3em 0 0">Restaurá tu última copia de seguridad (o entrá con tu cuenta si usabas el modo online).</p></div>
-      <div class="box"><b>No me deja cargar datos</b><p class="mut" style="margin:.3em 0 0">Si terminó la prueba de 30 días, la app queda en solo lectura. Activá tu licencia en Panel → Licencia.</p></div>
+      <div class="box"><b>No me deja cargar datos</b><p class="mut" style="margin:.3em 0 0">Si es un módulo de pago y terminó su prueba, se oculta. Activá tu código en Panel → Licencias de módulos. La agenda y los pacientes siempre funcionan.</p></div>
       <div class="box"><b>La historia clínica no guarda</b><p class="mut" style="margin:.3em 0 0">Si usás el modo incógnito del navegador, no puede guardarla. Abrí la app en una ventana normal.</p></div>
       <div class="box"><b>No aparece un módulo (historia clínica, facturación…)</b><p class="mut" style="margin:.3em 0 0">Prendelo en Panel → Módulos.</p></div>
       <div class="box"><b>Se ve una versión vieja</b><p class="mut" style="margin:.3em 0 0">Cerrá la app por completo y abrila de nuevo, con conexión. Se actualiza sola en segundo plano.</p></div>

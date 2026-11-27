@@ -177,9 +177,8 @@ CX.def('legal',{
     }
   },
   injectLock(app){
-    const f=app.querySelector('form[data-form="unlock"]');if(!f)return;
     const first=!localStorage.getItem(LS);
-    if(first){
+    if(first)for(const f of app.querySelectorAll('form[data-form="unlock"]')){
       const btn=f.querySelector('button');
       btn.insertAdjacentHTML('beforebegin',`<div class="lockx" style="margin-top:0"><label><input type="checkbox" name="legal" required><span>Leí y acepto los <a href="#" data-act="x:legal:doc" data-k="terms">Términos</a> y la <a href="#" data-act="x:legal:doc" data-k="priv">Política de privacidad</a>.</span></label></div>`);
     }
