@@ -78,7 +78,7 @@ CX.def('fac',{
       <p class="mut">Con el tope, la app te avisa cuánto llevás facturado en 12 meses. Los topes cambian: actualizalo en cada recategorización.</p>
       <h3 class="sec">Obras sociales y prepagas: datos para facturarles</h3>
       ${S.fin.map(f=>{const fx=S.x.finx[f.id]||{};return CX.item('x:sheet',{s:'fac:finx',id:f.id},esc(f.name),fx.cuit?'CUIT '+esc(fx.cuit)+' · '+FAC.IVA[fx.iva||'ri']:'<span class="warnt">Falta CUIT y razón social</span>')}).join('')||'<div class="mut">No cargaste obras sociales.</div>'}
-      <div class="btns"><button>Guardar</button><button type="button" class="sec" data-act="x:back">Cancelar</button></div></form>`;
+      <div class="btns"><button>Guardar</button><button type="button" class="sec" data-act="x:back">Volver</button></div></form>`;
     }},
     gastos:{view(a){
       const m=a.m||ui.month,list=S.x.exp.filter(x=>x.date.startsWith(m)).sort((x,y)=>y.date.localeCompare(x.date)),tot=list.reduce((s,x)=>s+(+x.amount||0),0);
@@ -140,7 +140,7 @@ CX.def('fac',{
       <div class="grid2"><div><label>CAE</label><input name="cae" inputmode="numeric" value="${esc(d.cae)}" placeholder="14 dígitos"></div><div><label>Vencimiento del CAE</label><input type="date" name="caeV" value="${esc(d.caeV)}"></div></div>
       <p class="err" id="facerr"></p>
       <div class="btns"><button>Guardar como emitida</button><button type="button" class="sec" data-act="x:fac:guardarpend">Guardar para después</button></div></form>
-      <button class="lnk" data-act="x:close">Cancelar</button>
+      <button class="lnk" data-act="x:close">Volver</button>
       ${d.iva==='cf'?'<p class="mut">A consumidor final no hace falta identificar al paciente salvo importes muy altos; el monto exacto lo fija ARCA y cambia.</p>':''}`;
     },
     ver(m){

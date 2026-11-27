@@ -258,7 +258,7 @@ CX.modalHtml=function(){
   return `<div class="modal" data-act="x:bg"><div class="sheet">${def(m)}</div></div>`;
 };
 CX.head=(title,right)=>`<div class="top"><button class="lnk" data-act="x:back">‹ Volver</button>${right||''}</div><h1 class="sm" style="margin-top:12px">${title}</h1>`;
-CX.btns=(ok,extra)=>`<div class="btns"><button>${ok||'Guardar'}</button><button type="button" class="sec" data-act="x:close">Cancelar</button></div>${extra||''}`;
+CX.btns=(ok,extra)=>`<div class="btns"><button>${ok||'Guardar'}</button><button type="button" class="sec" data-act="x:close">Volver</button></div>${extra||''}`;
 
 /* reemplazo de vocabulario: "sesión" pasa a "consulta" en las profesiones que lo usan así */
 CX.vocab=function(root){

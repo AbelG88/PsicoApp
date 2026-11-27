@@ -253,6 +253,12 @@ function backupDue(){
   return true;   /* nunca hizo una copia y ya hay datos: avisar desde el primer paciente */
 }
 const monthCount=(pid,ym)=>S.sessions.filter(s=>s.pid===pid&&s.status==='asistio'&&s.date.startsWith(ym)).length;
+/* aclaración corta en cada estado: si el turno se cobra o no, según los ajustes */
+const STHINT=k=>{const st=S.settings,sm=t=>`<small style="display:block;font-weight:400;opacity:.75">${t}</small>`;
+  if(k==='cancelo')return sm('avisó a tiempo');
+  if(k==='cancelo_tarde')return sm('avisó tarde'+(CX.on&&CX.on('cobros')?(st.chargeLate?' · se cobra':' · no se cobra'):''));
+  if(k==='falto')return sm('no avisó'+(CX.on&&CX.on('cobros')?(st.chargeAbsent?' · se cobra':' · no se cobra'):''));
+  return ''};
 const statusLabel=s=>s.status==='prog'&&s.date<today()?'Sin cerrar':STATUS[s.status];
 /* montos frecuentes: se aprenden solos y se ofrecen como botones */
 const topMontos=(n=6)=>[...(S.settings.montos||[])].sort((a,b)=>b.n-a.n).slice(0,n).map(x=>x.v).sort((a,b)=>a-b);
@@ -471,7 +477,7 @@ function ajustesView(){
 
 /* ayudas de las hojas, compartidas con los módulos */
 const patOpts=sel=>`<option value="">— elegir —</option>`+S.patients.filter(p=>!p.archived||p.id===sel).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" data-fee="${p.fee||0}" data-fid="${p.fid||''}" data-rep="${p.rep||''}" data-osfee="${p.osFee||0}" data-time="${habitualTime(p.id)}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('');
-const btns=(extra='')=>`<div class="btns"><button>Guardar</button><button type="button" class="sec" data-act="close">Cancelar</button></div>${extra}`;
+const btns=(extra='')=>`<div class="btns"><button>Guardar</button><button type="button" class="sec" data-act="close">Volver</button></div>${extra}`;
 function modalView(){
   const m=ui.modal;let inner='';
   if(m.t==='ses'){
@@ -483,7 +489,7 @@ function modalView(){
     if(e&&p){
       const msg=`Hola ${first(p)}, te recuerdo tu sesión del ${longDate(e.date)} a las ${e.time}. ¡Gracias!${sign()}`;
       inner=`<h1 class="sm">${esc(p.name)}</h1><div class="sub">${esc(longDate(e.date))}</div>
-      <form data-form="ses" data-id="${e.id}"><div class="chips">${Object.entries(STATUS).map(([k,v])=>`<label><input type="radio" name="status" value="${k}"${e.status===k?' checked':''}><span>${v}</span></label>`).join('')}</div>
+      <form data-form="ses" data-id="${e.id}"><div class="chips">${Object.entries(STATUS).map(([k,v])=>`<label><input type="radio" name="status" value="${k}"${e.status===k?' checked':''}><span>${v}${STHINT(k)}</span></label>`).join('')}</div>
       <div class="grid2"><div><label>Fecha</label><input type="date" name="date" value="${e.date}" required></div><div><label>Hora</label>${timeSelect('time',e.time)}</div></div>
       ${valores}${auth}${btns()}</form>
       ${S.sessions.some(x=>x.pid===e.pid&&x.date===addDays(e.date,e.step||7))?'':`<div style="margin:8px 0"><button class="sec sm" data-act="again" data-id="${e.id}">Agendar de nuevo ${(e.step||7)===7?'la semana que viene':'en '+(e.step||7)+' días'}</button></div>`}
@@ -507,11 +513,11 @@ function modalView(){
   }else if(m.t==='pass'){
     inner=`<h1 class="sm">${SALT?'Cambiar clave':'Proteger con clave'}</h1><form data-form="pass"><label>Clave nueva (mínimo 6 caracteres)</label><input type="password" name="p" minlength="6" required>
     <label>Repetir</label><input type="password" name="p2" required><p class="err">${esc(ui.err)}</p>
-    <div class="btns"><button>${SALT?'Cambiar':'Poner clave'}</button><button type="button" class="sec" data-act="close">Cancelar</button></div></form>`;
+    <div class="btns"><button>${SALT?'Cambiar':'Poner clave'}</button><button type="button" class="sec" data-act="close">Volver</button></div></form>`;
   }else if(m.t==='nopass'){
     inner=`<h1 class="sm">Quitar clave</h1><p class="mut">La app va a abrir directo, sin pedir clave. Los datos siguen cifrados en este dispositivo, pero si se borran los datos del navegador se pierden: hacé copias de seguridad.</p>
     <form data-form="nopass"><label>Tu clave actual</label><input type="password" name="p" required><p class="err">${esc(ui.err)}</p>
-    <div class="btns"><button>Quitar clave</button><button type="button" class="sec" data-act="close">Cancelar</button></div></form>`;
+    <div class="btns"><button>Quitar clave</button><button type="button" class="sec" data-act="close">Volver</button></div></form>`;
   }
   return `<div class="modal" data-act="bg"><div class="sheet">${inner}</div></div>`;
 }

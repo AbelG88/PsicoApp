@@ -46,7 +46,7 @@ CX.def('panel',{
       <div class="grid2"><div><label>Teléfono</label><input name="tel" inputmode="tel" value="${esc(c.tel)}"></div><div><label>Email</label><input name="mail" type="email" value="${esc(c.mail)}"></div></div>
       <label>Alias o CBU (aparece en los mensajes de deuda)</label><input name="alias" value="${esc(st.alias)}" placeholder="tu.alias.mp">
       <p class="mut">Estos datos aparecen en recibos, constancias, planillas y en la historia clínica impresa.</p>
-      <div class="btns"><button>Guardar</button><button type="button" class="sec" data-act="x:back">Cancelar</button></div></form>`;
+      <div class="btns"><button>Guardar</button><button type="button" class="sec" data-act="x:back">Volver</button></div></form>`;
     }},
     mods:{view(){
       const row=m=>{
@@ -85,7 +85,7 @@ CX.def('panel',{
       ${pct&&ej.length?`<div class="box"><div class="sub">Así quedarían, por ejemplo:</div>${ej.map(p=>`<div class="kv"><span>${esc(p.name)}</span><b>${money(p.fee)} → ${money(up(+p.fee))}</b></div>`).join('')}</div>`:''}
       <div class="tog"><input type="checkbox" name="desde" id="aud"><label for="aud">Aplicar a los turnos futuros recién desde una fecha</label></div>
       <input type="date" name="fecha" value="${addDays(today(),1)}">
-      <div class="btns"><button>Aplicar aumento</button><button type="button" class="sec" data-act="x:back">Cancelar</button></div></form>`;
+      <div class="btns"><button>Aplicar aumento</button><button type="button" class="sec" data-act="x:back">Volver</button></div></form>`;
     }},
     copia:{view(){
       const st=S.settings,age=backupAge();

@@ -209,14 +209,14 @@ CX.def('nube',{
     login(m){
       return `<h1 class="sm">Entrar con mi cuenta</h1><p class="sub">Para traer a este dispositivo el consultorio que ya usás en otro.</p>
       ${m.p?NUBE.loginHtml(m.p,m):'<div class="empty">Cargando…</div>'}
-      <button class="lnk" data-act="x:close">Cancelar</button>`;
+      <button class="lnk" data-act="x:close">Volver</button>`;
     },
     choque(m){
       return `<h1 class="sm">Esta cuenta ya tiene datos</h1>
       <p class="sub">La cuenta <b class="keep">${esc(m.email||'')}</b> ya tiene un consultorio guardado, distinto del de este dispositivo. Elegí cuál queda.</p>
       <div class="box"><b>Usar el de la nube</b><p class="mut" style="margin:.3em 0 .6em">Este dispositivo pasa a mostrar los datos de la cuenta. Lo que hay acá se reemplaza: antes descargá una copia.</p><div class="row wrap"><button class="sec sm" data-act="x:panel:down">Descargar copia de este dispositivo</button><button class="sm" data-act="x:nube:usarnube">Usar el de la nube</button></div></div>
       <div class="box"><b>Usar el de este dispositivo</b><p class="mut" style="margin:.3em 0 .6em">Lo que está en la nube se borra y se sube lo de acá.</p><button class="sec sm" data-act="x:nube:pisarnube">Reemplazar la nube</button></div>
-      <button class="lnk" data-act="x:close">Cancelar</button>`;
+      <button class="lnk" data-act="x:close">Volver</button>`;
     }
   },
   acts:{
