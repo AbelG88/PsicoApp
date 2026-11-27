@@ -261,8 +261,11 @@ const AY={
     const app=document.getElementById('app');
     if(!app||ui.locked||!S||!S.x||CX.ui.gate||ui.modal||CX.ui.modal)return;
     const pg=CX.page();if(pg&&pg.id.startsWith('ayuda:'))return;
-    if(app.querySelector('.ayb'))return;
-    app.insertAdjacentHTML('beforeend','<button class="ayb" data-act="x:ayuda:ctx" aria-label="Ayuda">?</button>');
+    if(app.querySelector('.ayb,[data-act="x:ayuda:ctx"]'))return;
+    /* en Hoy va en la barra de arriba, junto al engranaje; en el resto, chico y arriba a la derecha */
+    const gear=app.querySelector('.top .row [data-act="aj"]');
+    if(gear)gear.insertAdjacentHTML('beforebegin','<button class="icon" data-act="x:ayuda:ctx" aria-label="Ayuda" style="font-weight:700;font-size:1.1rem">?</button>');
+    else app.insertAdjacentHTML('beforeend','<button class="ayb" data-act="x:ayuda:ctx" aria-label="Ayuda">?</button>');
   }
 };
 
@@ -313,7 +316,7 @@ CX.def('ayuda',{
 /* estilos propios (la app los toma del núcleo; acá solo lo que falta) */
 (function(){
   const s=document.createElement('style');
-  s.textContent=`.ayb{position:fixed;left:18px;bottom:88px;width:42px;height:42px;border-radius:50%;padding:0;font-size:1.15rem;font-weight:700;background:var(--card);color:var(--pri);border:1.5px solid var(--line);box-shadow:0 4px 12px #0002;z-index:5}
+  s.textContent=`.ayb{position:fixed;right:14px;top:12px;width:34px;height:34px;border-radius:50%;padding:0;font-size:1.15rem;font-weight:700;background:var(--card);color:var(--pri);border:1.5px solid var(--line);box-shadow:0 4px 12px #0002;z-index:5}
   .ayl{padding-left:1.2em;margin:.4em 0}.ayl li{margin:.55em 0}.ayt p{margin:.6em 0}.ayt .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:12px 0}
   @media print{.ayb{display:none!important}}`;
   document.head.appendChild(s);

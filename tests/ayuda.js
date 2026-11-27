@@ -8,24 +8,24 @@ const click=async(sel,t)=>p.evaluate((sel,t)=>{const els=[...document.querySelec
 const fill=(sel,v)=>p.evaluate((sel,v)=>{const e=document.querySelector(sel);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},sel,v);
 const submit=async sel=>{await p.evaluate(sel=>document.querySelector(sel).requestSubmit(),sel);await L.sleep(700)};
 await p.goto('http://localhost:8124/');await L.sleep(500);
-ok(!(await p.$('.ayb')),'sin botón ? con la app bloqueada');
+ok(!(await p.$('[data-act="x:ayuda:ctx"]')),'sin botón ? con la app bloqueada');
 await p.evaluate(()=>{const c=document.querySelector('input[name=legal]');if(c)c.checked=true});
 await submit('form[data-form=unlock]');await L.sleep(1000);
-ok(!(await p.$('.ayb')),'sin botón ? durante el alta de profesión');
+ok(!(await p.$('[data-act="x:ayuda:ctx"]')),'sin botón ? durante el alta de profesión');
 await click('[data-act="x:panel:prof"]','Medicina');await fill('.gate input[name=name]','Dra. Prueba');
 await submit('form[data-form="x:panel:inicio"]');
-ok(await has('Hoy')&&!!(await p.$('.ayb')),'botón ? en Hoy');
+ok(await has('Hoy')&&!!(await p.$('[data-act="x:ayuda:ctx"]')),'botón ? en Hoy');
 // ayuda contextual
-await click('.ayb');await L.sleep(200);
+await click('[data-act="x:ayuda:ctx"]');await L.sleep(200);
 ok(await p.evaluate(()=>!!document.querySelector('.sheet')&&document.querySelector('.sheet').innerText.includes('agenda')||document.querySelector('.sheet').innerText.includes('Agendar')),'ayuda contextual de Hoy');
 await click('[data-act="x:ayuda:todo"]');await L.sleep(300);
 ok(await has('Hoy: agenda y turnos'),'"Ver en el manual" abre el tema');
 // pestañas
 await click('nav button','Plata');await L.sleep(200);
-await click('.ayb');await L.sleep(200);
+await click('[data-act="x:ayuda:ctx"]');await L.sleep(200);
 ok(await p.evaluate(()=>document.querySelector('.sheet h1').innerText==='Cobros y deudas'),'? en Plata → Cobros y deudas');
 await click('[data-act="x:close"]');
-await click('nav button','Pacientes');await click('.ayb');await L.sleep(200);
+await click('nav button','Pacientes');await click('[data-act="x:ayuda:ctx"]');await L.sleep(200);
 ok(await p.evaluate(()=>document.querySelector('.sheet h1').innerText==='Pacientes'),'? en Pacientes');
 await click('[data-act="x:close"]');
 // panel
@@ -34,7 +34,7 @@ ok(await has('Manual de uso y ayuda'),'Panel muestra "Manual de uso y ayuda"');
 await click('.item','Manual de uso y ayuda');await L.sleep(300);
 ok(await p.evaluate(()=>document.querySelectorAll('#ayres .item').length)===14,'14 temas en la lista');
 ok(await has('Para empezar'),'lista "Para empezar" visible');
-ok(!(await p.$('.ayb')),'sin ? dentro del manual');
+ok(!(await p.$('[data-act="x:ayuda:ctx"]')),'sin ? dentro del manual');
 // buscador
 await fill('#ayq','factura');
 ok(await p.evaluate(()=>[...document.querySelectorAll('#ayres .item')].some(e=>e.innerText.includes('Facturación'))),'buscar "factura" encuentra Facturación');
