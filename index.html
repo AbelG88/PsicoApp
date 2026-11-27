@@ -966,7 +966,7 @@ document.addEventListener('touchend',e=>{
   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
   if(Math.abs(dx)>70&&Math.abs(dy)<45){ui.date=addDays(ui.date,dx<0?1:-1);render()}
 },{passive:true});
-let hiddenAt=0;const LOCK_MS=30000;
+let hiddenAt=0;const LOCK_MS=600000; /* pide la clave tras 10 min fuera de la app */
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
   if(!ui.locked&&hiddenAt&&Date.now()-hiddenAt>LOCK_MS)lock();
