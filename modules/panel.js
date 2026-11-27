@@ -19,6 +19,7 @@ CX.def('panel',{
       const st=S.settings,p=CX.prof();
       return `<div class="top"><button class="lnk" data-act="x:back">‹ Volver</button></div><h1 style="margin-top:12px">Panel</h1>
       <div class="sub">${esc(st.name||'Tu consultorio')} · ${esc(p.n)}</div>
+      ${groups.filter(g=>g.sec==='ayuda').map(g=>CX.item('x:go',{p:g.p},'<b>'+esc(g.title)+'</b>',g.sub?g.sub():'')).join('')}
       <h3 class="sec">Tu consultorio</h3>
       ${CX.item('x:go',{p:'panel:datos'},'Mis datos',esc([st.name,st.matricula&&'Mat. '+st.matricula,st.cuit&&'CUIT '+st.cuit].filter(Boolean).join(' · ')||'Nombre, matrícula, CUIT, alias'))}
       ${CX.item('x:go',{p:'panel:srv'},'Prestaciones y valores',S.x.srv.length?esc(S.x.srv.map(s=>s.name).slice(0,3).join(', '))+(S.x.srv.length>3?'…':''):'Tipos de turno con duración y valor')}
