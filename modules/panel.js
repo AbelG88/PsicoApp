@@ -102,6 +102,9 @@ CX.def('panel',{
       <h3 class="sec">Espacio usado en este dispositivo</h3>
       <div class="hbar${pctUsed>80?' bad':pctUsed>60?' warn':''}"><i style="width:${Math.max(1,pctUsed)}%"></i></div>
       <div class="sub" style="margin-top:6px">${pctUsed}% del espacio para turnos y cobros${CX.vault.ok?'. La historia clínica se guarda aparte y no tiene este límite.':''}</div>
+      <h3 class="sec">📱 Si cambiás de teléfono</h3>
+      <ol class="mut" style="padding-left:20px;line-height:1.5"><li>En este teléfono: tocá <b>Enviar copia</b> y guardala en Drive, tu mail o WhatsApp (a vos mismo).</li><li>En el teléfono nuevo: abrí Consultorio y tocá <b>Restaurar una copia</b>.</li><li>Entrá con <b>la misma clave</b> que tenías al hacer la copia.</li></ol>
+      <p class="mut">Hacelo <b>antes</b> de borrar o entregar el teléfono viejo. Sin la copia no hay forma de pasar los datos.</p>
       <h3 class="sec">Importante</h3>
       <p class="mut">Sin la clave de la copia no se puede abrir: nadie puede recuperarla por vos. Cada copia se abre con la clave que tenías (o que pusiste) cuando la hiciste.</p>`;
     }},

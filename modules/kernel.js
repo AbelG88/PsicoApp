@@ -411,8 +411,10 @@ CX.backup=async function(share){
   try{txt=await CX.backupBlob()}catch(e){if(e&&e.message==='cancel')return;throw e}
   S.settings.lastBackup=today();S.settings.bkSnooze='';CX.log('copia');await save();
   const name=`consultorio-backup-${today()}.json`;
+  let canShare=false;try{canShare=!!(share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.json',{type:'application/json'})]}))}catch(_){}
   if(share)await CX.shareFile(name,txt,'application/json');else download(name,txt,'application/json');
   render();
+  toast(canShare?'Copia lista: guardala en Drive, tu mail o WhatsApp (a vos mismo).':'La copia quedó en Descargas de este teléfono. Pasala a Drive, mail o WhatsApp: si perdés el teléfono, se pierde también.');
 };
 CX.restore=async function(file){
   try{
