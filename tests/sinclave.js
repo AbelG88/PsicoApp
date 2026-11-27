@@ -29,9 +29,9 @@ ok(!(await p.$('input[type=password]')),'no pide clave');
 ok(await p.evaluate(()=>{hiddenAt=Date.now()-3600e3;document.dispatchEvent(new Event('visibilitychange'));return !ui.locked}),'sin clave no se bloquea por tiempo');
 // recordatorio de copia
 await p.evaluate(()=>{S.settings.bkSince=addDays(today(),-3);S.settings.lastBackup='';render()});
-ok((await txt()).includes('Todavía no hiciste ninguna copia'),'recordatorio de copia (nunca hizo una)');
+ok((await txt()).includes('Hacé tu primera copia'),'recordatorio de copia (nunca hizo una)');
 await click('[data-act="bksnooze"]');await sleep(200);
-ok(!(await txt()).includes('Todavía no hiciste ninguna copia'),'"Recordármelo mañana" lo oculta');
+ok(!(await txt()).includes('Hacé tu primera copia'),'"Recordármelo mañana" lo oculta');
 await p.evaluate(()=>{S.settings.bkSnooze='';S.settings.lastBackup=addDays(today(),-8);render()});
 ok((await txt()).includes('Hace 8 días'),'recordatorio semanal (8 días)');
 // copia portable: pide clave de la copia y NO guarda el blob del dispositivo

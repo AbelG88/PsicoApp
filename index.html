@@ -250,8 +250,7 @@ function backupDue(){
   const st=S.settings;if(!S.patients.length||st.bkOff)return false;
   if(st.bkSnooze&&st.bkSnooze>today())return false;
   if(st.lastBackup)return backupAge()>=backupEvery();
-  if(!st.bkSince){st.bkSince=today();return false}
-  return daysBetween(st.bkSince,today())>=(SALT?3:1);
+  return true;   /* nunca hizo una copia y ya hay datos: avisar desde el primer paciente */
 }
 const monthCount=(pid,ym)=>S.sessions.filter(s=>s.pid===pid&&s.status==='asistio'&&s.date.startsWith(ym)).length;
 const statusLabel=s=>s.status==='prog'&&s.date<today()?'Sin cerrar':STATUS[s.status];
@@ -396,7 +395,7 @@ function hoyView(){
   const n=list.length,m=list.filter(s=>s.status==='prog').length;
   const pend=pending(),age=backupAge();
   const pendBanner=pend.length?`<div class="banner warn">Tenés <b>${pend.length}</b> turno${pend.length>1?'s':''} pasado${pend.length>1?'s':''} sin cerrar (siguen como "Programado" y no se cuentan).<div class="row"><button class="sm" data-act="gopend">Revisar</button></div></div>`:'';
-  const bkBanner=backupDue()?`<div class="banner warn">${age===null?'Todavía no hiciste ninguna copia de seguridad.':`Hace <b>${age}</b> días que no hacés una copia de seguridad.`}${SALT?'':' Sin clave, si se borran los datos del navegador se pierde todo.'}<div class="row"><button class="sm" data-act="export">Hacer copia ahora</button><button class="lnk" data-act="bksnooze">Recordármelo mañana</button></div></div>`:'';
+  const bkBanner=backupDue()?`<div class="banner warn">${age===null?'<b>Ya tenés datos cargados.</b> Hacé tu primera copia de seguridad: lleva 30 segundos.':`Hace <b>${age}</b> días que no hacés una copia de seguridad.`}${SALT?'':' Sin clave, si se borran los datos del navegador se pierde todo.'}<div class="row"><button class="sm" data-act="export">Hacer copia ahora</button><button class="lnk" data-act="bksnooze">Recordármelo mañana</button></div></div>`:'';
   const renBanner=isToday?renewBanner():'';
   const rows=list.map(s=>{const p=pat(s.pid);if(!p)return '';
     const late=s.status==='prog'&&s.date<today();
