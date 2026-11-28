@@ -62,6 +62,12 @@ p._answer=await ev(()=>S.patients[1].name);await click('[data-act=delpat]');awai
 ok(await ev(n=>S.patients.length===n-1,n0),'eliminar escribiendo el nombre correcto borra');
 p._answer=undefined;
 
+// honorario precargado: paciente nuevo propone el último valor
+await ev(()=>{CX.ui.stack=[];ui.modal={t:'pat'};render()});
+ok(await ev(()=>{const f=document.querySelector('input[name=fee]');return !!f&&+f.value===1000}),'alta nueva propone el último honorario');
+await ev(()=>{ui.modal={t:'pat',id:S.patients[0].id};render()});
+ok(await ev(()=>+document.querySelector('input[name=fee]').value===S.patients[0].fee),'editar muestra el honorario del paciente');
+await ev(()=>{ui.modal=null;CX.ui.modal=null;render()});
 // WhatsApp en la ficha: solo si el teléfono sirve
 await ev(()=>{S.patients[0].phone='11 2345 6789';ui.modal=null;CX.ui.modal=null;ui.pid=S.patients[0].id;ui.tab='pac';render()});
 ok(await ev(()=>!!document.querySelector('a[href^="https://wa.me/549"]')),'ficha: botón WhatsApp con teléfono válido');

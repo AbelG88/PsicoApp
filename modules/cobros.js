@@ -166,7 +166,11 @@ CX.def('cobros',{
       const sum=`Valor: ${money(+fee||0)}${CX.on('os')&&hasOs&&osv?' + OS '+money(osv):''} · cambiar`;
       return `<details class="more"><summary id="vsum">${sum}</summary>${amountField('fee','Lo que paga el paciente',fee)}${SLOT('ses.values.extra',e,p,hasOs)}</details>`;
     },
-    'pat.fields':p=>amountField('fee','Paga el paciente por sesión',p.fee,[],true),
+    'pat.fields':p=>{
+      /* paciente nuevo: se propone el último honorario cargado, así se carga con un toque */
+      const last=[...S.patients].reverse().find(x=>+x.fee>0);
+      return amountField('fee','Paga el paciente por sesión',p.fee!=null?p.fee:(last?last.fee:''),[],true);
+    },
     'aj.sections':()=>{
       const st=S.settings;
       return `<h3 class="sec">Cobros</h3>
