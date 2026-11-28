@@ -446,7 +446,7 @@ function patientView(){
   ${SLOT('pac.os',p)}
   ${p.notes?`<div class="sub" style="margin-top:6px;white-space:pre-wrap">${esc(p.notes)}</div>`:''}
   ${SLOT('pac.top',p)}
-  <div class="btns">${pb}<button${pb?' class="sec"':''} data-act="newses" data-id="${p.id}">Turno</button></div>
+  <div class="btns">${pb}<button${pb?' class="sec"':''} data-act="newses" data-id="${p.id}">Turno</button>${waOk(p)?`<a class="btn sec" target="_blank" rel="noopener" href="${waLink(p,'')}" aria-label="Abrir WhatsApp con ${esc(first(p))}">WhatsApp</a>`:''}</div>
   ${SLOT('pac.after',p)}
   <h3 class="sec">Historial</h3>
   ${hist.length?hist.map(h=>h.html).join(''):'<div class="empty">Sin movimientos.</div>'}

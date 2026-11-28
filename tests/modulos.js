@@ -62,6 +62,12 @@ p._answer=await ev(()=>S.patients[1].name);await click('[data-act=delpat]');awai
 ok(await ev(n=>S.patients.length===n-1,n0),'eliminar escribiendo el nombre correcto borra');
 p._answer=undefined;
 
+// WhatsApp en la ficha: solo si el teléfono sirve
+await ev(()=>{S.patients[0].phone='11 2345 6789';ui.modal=null;CX.ui.modal=null;ui.pid=S.patients[0].id;ui.tab='pac';render()});
+ok(await ev(()=>!!document.querySelector('a[href^="https://wa.me/549"]')),'ficha: botón WhatsApp con teléfono válido');
+await ev(()=>{S.patients[0].phone='';render()});
+ok(await ev(()=>!document.querySelector('a[href^="https://wa.me/"]')),'ficha: sin teléfono no hay botón WhatsApp');
+
 // Panel → Módulos
 await ev(async()=>{CX.ui.stack=[];ui.tab='hoy';render();await CX.go('panel:mods')}).catch(()=>{});
 const t=await txt();

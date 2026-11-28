@@ -1,4 +1,4 @@
-const C = 'consultorio-v21';
+const C = 'consultorio-v22';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './modules/kernel.js', './modules/cobros.js', './modules/os.js', './modules/panel.js', './modules/hc.js', './modules/plata.js', './modules/agenda.js', './modules/legal.js', './modules/don.js', './modules/lic.js', './modules/ayuda.js', './modules/nube.js', './vendor/supabase.js'];
 
