@@ -67,7 +67,7 @@ ok((await txt()).includes('Aclaración')&&(await txt()).includes('2 registros'),
 ok(await p.evaluate(async()=>{const l=await HC.notes(S.patients[0].id);return !(await HC.verify(l))}),'cadena de huellas verifica');
 ok(await p.evaluate(async()=>{const id='n-'+S.sessions[0].id;const r=(await CX.vault.raw()).find(r=>r.id===id);const n=await CX.vault.get(id);n.secs['Actividades']='ALTERADA';const e=await encryptObj(CX.vkey,(({_id,_t,_kind,_pid,...o})=>o)(n));await CX.vault.putRaw({...r,...e});const l=await HC.notes(S.patients[0].id);const bad=await HC.verify(l);n.secs['Actividades']='Juego de soplo y praxias.';const e2=await encryptObj(CX.vkey,(({_id,_t,_kind,_pid,...o})=>o)(n));await CX.vault.putRaw({...r,...e2});return !!bad}),'alteración externa detectada');
 // eliminar paciente bloqueado
-await click('[data-act="x:back"]');await click('[data-act=delpat]');
+await click('[data-act="x:back"]');await click('[data-act=editpat]');await click('[data-act=delpat]');
 ok((p._dialogs||[]).some(d=>d.includes('10 años'))&&await p.evaluate(()=>S.patients.length===1),'no deja eliminar paciente con HC');
 // cobro + comprobantes
 await click('[data-act=newpay]','Cobrar');await submit('form[data-form=pay]');

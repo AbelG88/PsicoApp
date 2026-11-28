@@ -57,7 +57,7 @@ const AY={
         <li><b>Cobrar</b>: registra un pago (ver el tema "Cobros y deudas").</li>
         <li><b>Historial</b>: turnos y cobros en orden, con lo que falta pagar.</li>
         <li><b>Historia clínica</b> y <b>Contacto y modalidad</b>, si tenés esos módulos prendidos.</li>
-        <li><b>Editar</b>, <b>Archivar paciente</b> y <b>Eliminar paciente</b>.</li>
+        <li><b>Editar</b> y <b>Archivar paciente</b>. Para <b>eliminar</b> un paciente entrá a Editar: está al final y pide escribir su nombre para confirmar. Si tiene historia clínica no se puede eliminar, solo archivar.</li>
       </ul>
       <div class="box"><b>Archivar o eliminar</b><p class="mut" style="margin:.3em 0 0">Archivar oculta al paciente de las listas y de los turnos nuevos, pero conserva su historial y su deuda. Al pie de la lista de Pacientes está <b>Ver archivados</b>, y en la ficha del paciente <b>Reactivar paciente</b> lo vuelve a las listas. Eliminar borra todo lo del paciente: usalo solo si cargaste uno por error.</p></div>`},
 

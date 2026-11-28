@@ -450,7 +450,7 @@ function patientView(){
   ${SLOT('pac.after',p)}
   <h3 class="sec">Historial</h3>
   ${hist.length?hist.map(h=>h.html).join(''):'<div class="empty">Sin movimientos.</div>'}
-  <div class="row sp" style="margin-top:26px"><button class="lnk" data-act="archpat" data-id="${p.id}">${p.archived?'Reactivar paciente':'Archivar paciente'}</button><button class="dng" data-act="delpat" data-id="${p.id}">Eliminar paciente</button></div>
+  <div class="row sp" style="margin-top:26px"><button class="lnk" data-act="archpat" data-id="${p.id}">${p.archived?'Reactivar paciente':'Archivar paciente'}</button></div>
   <p class="mut">Archivar oculta al paciente de las listas y de los turnos nuevos, pero conserva su historial.${SLOT('pac.foot',p)}</p>`;
 }
 function sessionHist(s){
@@ -509,7 +509,8 @@ function modalView(){
     <label>WhatsApp (ej: 11 2345 6789)</label><input name="phone" inputmode="tel" value="${esc(p.phone)}">
     ${SLOT('pat.fields',p)}
     <details class="more"${p.notes?' open':''}><summary>+ Notas administrativas</summary><textarea name="notes" rows="3" placeholder="Horario fijo, forma de pago, etc. (no pongas datos clínicos acá)">${esc(p.notes)}</textarea></details>
-    ${btns()}</form>`;
+    ${btns()}</form>
+    ${m.id?`<div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--line);text-align:center"><button type="button" class="lnk" style="color:var(--bad,#c0392b);font-size:.85rem" data-act="delpat" data-id="${m.id}">Eliminar este paciente…</button></div>`:''}`;
   }else if(m.t==='pass'){
     inner=`<h1 class="sm">${SALT?'Cambiar clave':'Proteger con clave'}</h1><form data-form="pass"><label>Clave nueva (mínimo 6 caracteres)</label><input type="password" name="p" minlength="6" required>
     <label>Repetir</label><input type="password" name="p2" required><p class="err">${esc(ui.err)}</p>
@@ -585,8 +586,10 @@ document.addEventListener('click',async e=>{
       const ids=new Set([s.id,...later.map(x=>x.id)]);S.sessions=S.sessions.filter(x=>!ids.has(x.id));ui.modal=null;await go();
     }else if(confirm('¿Borrar solo este turno?')){S.sessions=S.sessions.filter(x=>x.id!==s.id);ui.modal=null;await go()}
   }
-  else if(a==='delpat'){if(confirm('¿Eliminar paciente con todas sus sesiones y cobros? No se puede deshacer. (Archivarlo conserva el historial)')){
-    S.sessions=S.sessions.filter(s=>s.pid!==d.id);S.payments=S.payments.filter(x=>x.pid!==d.id);S.patients=S.patients.filter(p=>p.id!==d.id);ui.pid=null;await go()}}
+  else if(a==='delpat'){const pt=pat(d.id);if(!pt)return;
+    const r=prompt(`Vas a eliminar a "${pt.name}" con todas sus sesiones y cobros. No se puede deshacer.\n\nSi solo querés sacarlo de la lista, archivalo: conserva el historial.\n\nPara confirmar, escribí su nombre:`);
+    if(r!==null&&r.trim().toLowerCase()===pt.name.trim().toLowerCase()){ui.modal=null;CX.ui.modal=null;
+    S.sessions=S.sessions.filter(s=>s.pid!==d.id);S.payments=S.payments.filter(x=>x.pid!==d.id);S.patients=S.patients.filter(p=>p.id!==d.id);ui.pid=null;await go()}else if(r!==null)toast('El nombre no coincide: no se eliminó nada.')}
   /* obras sociales */
   else if(a==='setamt'){const f=t.closest('form');if(f&&f.elements[d.name]){f.elements[d.name].value=d.v;syncPills(f,d.name);updSum(f)}}
   else if(a==='lock'){lock()}

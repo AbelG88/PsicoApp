@@ -52,6 +52,16 @@ await ev(()=>CX.setMod('os',false));await ev(async()=>{await save();ui.tab='pac'
 await click('.fab');
 ok(await ev(()=>!!document.querySelector('input[name=fee]')&&!document.querySelector('[name=os]')),'Cobros sin Obras sociales: honorario sí, obra social no');
 
+// eliminar paciente: pide el nombre
+await ev(async()=>{CX.ui.stack=[];ui.tab='pac';ui.pid=S.patients[1].id;ui.modal={t:'pat',id:S.patients[1].id};render()});
+const n0=await ev(()=>S.patients.length);
+p._answer='otro nombre';await click('[data-act=delpat]');
+ok(await ev(n=>S.patients.length===n,n0),'eliminar con nombre incorrecto no borra');
+await ev(()=>{ui.modal={t:'pat',id:S.patients[1].id};render()});
+p._answer=await ev(()=>S.patients[1].name);await click('[data-act=delpat]');await L.sleep(300);
+ok(await ev(n=>S.patients.length===n-1,n0),'eliminar escribiendo el nombre correcto borra');
+p._answer=undefined;
+
 // Panel → Módulos
 await ev(async()=>{CX.ui.stack=[];ui.tab='hoy';render();await CX.go('panel:mods')}).catch(()=>{});
 const t=await txt();
