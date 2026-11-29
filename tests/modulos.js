@@ -82,6 +82,12 @@ ok(await ev(n=>HC.phr().length===n+1,nf0),'no duplica frases');
 await ev(()=>{const i=HC.phr().indexOf('Se trabaja en regulación emocional.');document.querySelector('[data-act="x:hc:phr"][data-i="'+i+'"]').click()});
 ok(await ev(()=>CX.cfg('hc').phrUse['Se trabaja en regulación emocional.']===1),'cuenta el uso de la frase');
 await ev(()=>{CX.ui.modal=null;render()});
+// el botón de ayuda no tapa nada del encabezado (Hoy, Plata, Pacientes y ficha)
+for(const [nom,fn] of [['Hoy',()=>{ui.pid=null;ui.tab='hoy'}],['Plata',()=>{ui.pid=null;ui.tab='plata'}],['Pacientes',()=>{ui.pid=null;ui.tab='pac'}],['ficha',()=>{ui.tab='pac';ui.pid=S.patients[0].id}]]){
+  await ev(f=>{CX.ui.stack=[];ui.modal=null;CX.ui.modal=null;eval('('+f+')()');render()},fn.toString());await L.sleep(300);
+  ok(await ev(()=>{const h=document.querySelector('#app [data-act="x:ayuda:ctx"]');if(!h)return false;const a=h.getBoundingClientRect();
+    return ![...document.querySelectorAll('#app .top button, #app .top a')].filter(b=>b!==h).some(b=>{const c=b.getBoundingClientRect();return !(a.right<=c.left||a.left>=c.right||a.bottom<=c.top||a.top>=c.bottom)})}),'ayuda no tapa botones del encabezado: '+nom);
+}
 // WhatsApp en la ficha: solo si el teléfono sirve
 await ev(()=>{S.patients[0].phone='11 2345 6789';ui.modal=null;CX.ui.modal=null;ui.pid=S.patients[0].id;ui.tab='pac';render()});
 ok(await ev(()=>!!document.querySelector('a[href^="https://wa.me/549"]')),'ficha: botón WhatsApp con teléfono válido');
