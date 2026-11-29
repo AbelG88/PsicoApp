@@ -8,6 +8,17 @@ const HC={
   EDIT_MS:24*3600*1000,focus:null,dt:null,
   secs:()=>{const c=CX.cfg('hc');return c.secs&&c.secs.length?c.secs:CX.prof().secs},
   phr:()=>{const c=CX.cfg('hc');return c.phr||CX.prof().phr},
+  /* frases: las más usadas primero; el resto queda plegado para no llenar la pantalla */
+  PHR_VISIBLES:10,
+  phrHtml(){
+    const c=CX.cfg('hc'),use=c.phrUse||{},all=HC.phr().map((x,i)=>({x:x.trim(),i}));
+    all.sort((a,b)=>(use[b.x]||0)-(use[a.x]||0)||a.i-b.i);
+    const btn=o=>`<button type="button" class="pill" data-act="x:hc:phr" data-i="${o.i}">${esc(o.x)}</button>`;
+    const top=all.slice(0,HC.PHR_VISIBLES),rest=all.slice(HC.PHR_VISIBLES);
+    return `<div class="phr">${top.map(btn).join('')}<button type="button" class="pill on" data-act="x:hc:savephr">＋ Guardar como frase</button></div>`
+      +(rest.length?`<details class="more"><summary>Más frases (${rest.length})</summary><div class="phr" style="flex-wrap:wrap;overflow:visible">${rest.map(btn).join('')}</div></details>`:'')
+      +`<button type="button" class="lnk" data-act="x:go" data-p="hc:cfg">Editar mis frases</button>`;
+  },
   editable:n=>!n.closed&&Date.now()-n.at<HC.EDIT_MS,
   async sha(s){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));return [...h].map(b=>b.toString(16).padStart(2,'0')).join('')},
   body:n=>JSON.stringify([n.pid,n.date,n.time||'',n.tipo||'nota',n.secs,n.at,n.ref||'']),
@@ -146,7 +157,7 @@ CX.def('hc',{
       return `<h1 class="sm">${esc(p.name)}</h1><div class="sub">${m.tipo==='acl'?'Aclaración sobre la nota del '+CX.fdate(m.refDate):esc(capital(longDate(m.date)))+(m.time?' · '+esc(m.time):'')}</div>
       <form data-form="x:hc:nota">
       ${keys.map((k,i)=>`${keys.length>1?`<label>${esc(k)}</label>`:'<div style="height:12px"></div>'}<textarea class="auto keep" name="s${i}" data-hcsec="${esc(k)}" data-xinp="hc:draft" rows="${keys.length>1?3:7}" placeholder="${keys.length>1?'':'Escribí o dictá la evolución…'}"${i===0?' autofocus':''}>${esc(dr[k]||'')}</textarea>`).join('')}
-      <div class="phr">${last&&!m.id?`<button type="button" class="pill on" data-act="x:hc:copiar">Copiar la anterior</button>`:''}${HC.phr().map((x,i)=>`<button type="button" class="pill" data-act="x:hc:phr" data-i="${i}">${esc(x.trim())}</button>`).join('')}</div>
+      ${last&&!m.id?`<div class="phr"><button type="button" class="pill on" data-act="x:hc:copiar">Copiar la anterior</button></div>`:''}<div id="phrs">${HC.phrHtml()}</div>
       ${last?`<details class="more"><summary>Ver la nota anterior (${CX.fdate(last.date)})</summary><div class="box keep" style="white-space:pre-wrap">${Object.entries(last.secs||{}).filter(([,v])=>v).map(([k,v])=>(Object.keys(last.secs).length>1?esc(k)+': ':'')+esc(v)).join('\n')}</div></details>`:''}
       ${m.tipo==='acl'||m.id?'':`<details class="more"><summary>Fecha: ${CX.fdate(m.date)} · cambiar</summary><div class="grid2"><div><label>Fecha</label><input type="date" name="date" value="${m.date}" max="${today()}"></div><div><label>Hora</label><input type="time" name="time" value="${esc(m.time||'')}"></div></div></details>`}
       ${CX.btns('Guardar')}</form>
@@ -221,11 +232,26 @@ CX.def('hc',{
     phr(d,t){
       const f=t.closest('form'),ta=(HC.focus&&f.contains(HC.focus))?HC.focus:f.querySelector('textarea');
       const txt=HC.phr()[+d.i]||'';
+      const c=CX.cfg('hc');c.phrUse=c.phrUse||{};c.phrUse[txt.trim()]=(c.phrUse[txt.trim()]||0)+1;save();
       const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;
       const pre=ta.value.slice(0,a),sep=pre&&!/\s$/.test(pre)?' ':'';
       ta.value=pre+sep+txt+ta.value.slice(b);
       const pos=(pre+sep+txt).length;ta.focus();ta.setSelectionRange(pos,pos);
       CX.mods.hc.inp.draft(ta);
+    },
+    /* guarda como frase propia el texto seleccionado o, si no hay, la última oración antes del cursor */
+    savephr(d,t){
+      const f=t.closest('form'),ta=(HC.focus&&f.contains(HC.focus))?HC.focus:f.querySelector('textarea');
+      const a=ta.selectionStart??0,b=ta.selectionEnd??a;
+      let txt=a!==b?ta.value.slice(a,b):(ta.value.slice(0,a||ta.value.length).split(/(?<=[.!?])\s+|\n+/).filter(x=>x.trim()).pop()||'');
+      txt=txt.replace(/\s+/g,' ').trim().slice(0,200);
+      if(!txt){toast('Escribí o seleccioná el texto que querés guardar como frase');return}
+      const c=CX.cfg('hc'),list=[...HC.phr()];
+      if(list.some(x=>x.trim().toLowerCase()===txt.toLowerCase())){toast('Esa frase ya está guardada');return}
+      if(list.length>=40){toast('Llegaste al máximo de 40 frases. Borrá alguna en Editar frases.');return}
+      c.phr=[...list,txt];save();
+      const box=f.querySelector('#phrs');if(box)box.innerHTML=HC.phrHtml();
+      toast('Frase guardada');
     },
     copiar(d,t){
       const m=CX.ui.modal,f=t.closest('form');if(!m.last)return;

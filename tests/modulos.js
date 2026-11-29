@@ -68,6 +68,20 @@ ok(await ev(()=>{const f=document.querySelector('input[name=fee]');return !!f&&+
 await ev(()=>{ui.modal={t:'pat',id:S.patients[0].id};render()});
 ok(await ev(()=>+document.querySelector('input[name=fee]').value===S.patients[0].fee),'editar muestra el honorario del paciente');
 await ev(()=>{ui.modal=null;CX.ui.modal=null;render()});
+// HC: frases propias
+await ev(()=>{S.x.mods.hc=true;CX.emit&&CX.emit('mods');ui.modal=null;CX.ui.modal=null;render()});
+await ev(()=>CX.sheet('hc:nota',{pid:S.patients[0].id,date:today(),time:''}));await L.sleep(300);
+ok(await ev(()=>!!document.querySelector('[data-act="x:hc:savephr"]')),'nota: botón Guardar como frase');
+await fill('textarea[data-hcsec]','Paciente refiere mejoría. Se trabaja en regulación emocional.');
+await ev(()=>{const t=document.querySelector('textarea[data-hcsec]');t.focus();t.setSelectionRange(t.value.length,t.value.length)});
+const nf0=await ev(()=>HC.phr().length);
+await click('[data-act="x:hc:savephr"]');
+ok(await ev(n=>HC.phr().length===n+1&&HC.phr().includes('Se trabaja en regulación emocional.'),nf0),'guarda la última oración como frase');
+await click('[data-act="x:hc:savephr"]');
+ok(await ev(n=>HC.phr().length===n+1,nf0),'no duplica frases');
+await ev(()=>{const i=HC.phr().indexOf('Se trabaja en regulación emocional.');document.querySelector('[data-act="x:hc:phr"][data-i="'+i+'"]').click()});
+ok(await ev(()=>CX.cfg('hc').phrUse['Se trabaja en regulación emocional.']===1),'cuenta el uso de la frase');
+await ev(()=>{CX.ui.modal=null;render()});
 // WhatsApp en la ficha: solo si el teléfono sirve
 await ev(()=>{S.patients[0].phone='11 2345 6789';ui.modal=null;CX.ui.modal=null;ui.pid=S.patients[0].id;ui.tab='pac';render()});
 ok(await ev(()=>!!document.querySelector('a[href^="https://wa.me/549"]')),'ficha: botón WhatsApp con teléfono válido');

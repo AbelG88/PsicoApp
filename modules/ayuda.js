@@ -95,7 +95,8 @@ const AY={
       <ul class="ayl">
         <li>En cada turno de <b>Hoy</b> aparece <b>+ Nota</b>. Cuando ya tiene una, se ve <b>✓ Nota</b>.</li>
         <li>También desde la ficha del paciente → <b>Historia clínica</b> → <b>+ Nota</b>.</li>
-        <li>Las <b>frases rápidas</b> son botones: un toque las inserta donde está el cursor.</li>
+        <li>Las <b>frases rápidas</b> son botones: un toque las inserta donde está el cursor. Las que más usás pasan al principio y el resto queda en "Más frases".</li>
+        <li><b>＋ Guardar como frase</b>: escribí algo que repetís, dejá el cursor al final (o seleccionalo) y tocá el botón. Queda guardado como frase tuya. Se editan en "Editar mis frases".</li>
         <li><b>Copiar la anterior</b> trae el texto de la última nota para editarlo.</li>
         <li>Se guarda sola mientras escribís.</li>
       </ul>
