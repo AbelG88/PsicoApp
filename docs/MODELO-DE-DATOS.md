@@ -18,9 +18,9 @@ flowchart TB
 
 | # | Qué es | Contenido | Cifrado con | Se sincroniza |
 |---|---|---|---|---|
-| ① | `localStorage["consultorio_v1"]` | Todo `S`: pacientes, turnos, cobros, obras sociales, ajustes y el estado de los módulos (`S.x`) | La clave del usuario (PBKDF2) o la llave del dispositivo | Sí, como la fila `core` |
+| ① | `localStorage["consultorio_v1"]` | Todo `S`: pacientes, turnos, cobros, obras sociales, ajustes y el estado de los módulos (`S.x`) | La llave del dispositivo | Sí, como la fila `core` |
 | ② | IndexedDB `consultorio_vault` → almacén `rec` | Notas de historia clínica, fichas, borradores | Una llave propia por cuenta (`S.x.vk`), guardada dentro del núcleo | Sí, una fila por registro |
-| ③ | IndexedDB `consultorio_dk` → almacén `k` | La llave AES del modo "sin clave" (no extraíble) | — | No |
+| ③ | IndexedDB `consultorio_dk` → almacén `k` | La llave AES del dispositivo (`main`) y la llave de la clave de cifrado (`cifra`), las dos no extraíbles | — | No |
 | ④ | Supabase `public.records` | Los mismos bloques ya cifrados | Lo que subió el dispositivo | — |
 | — | `localStorage["cx_nube"]`, `cx_auth`, `cx_dirty`, `cx_keepvault`, `cx_note` | Estado de la sincronización, sesión de login, banderas | Sin cifrar, sin datos del consultorio | No |
 

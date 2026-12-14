@@ -152,6 +152,37 @@ async function deviceKey(create){
     return key;
   }finally{db.close()}
 }
+/* ---------- clave de cifrado ----------
+   Se elige al empezar. Cifra las copias de seguridad y lo que sube al modo online; para entrar no se pide.
+   La llave derivada queda guardada (no extraíble) en este dispositivo; SALT es la sal de esa clave. */
+let CKEY=null;
+async function dkGet(name){const db=await dkOpen();try{return await new Promise((res,rej)=>{const q=db.transaction('k').objectStore('k').get(name);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}finally{db.close()}}
+async function dkPut(name,v){const db=await dkOpen();try{await new Promise((res,rej)=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(v,name);t.oncomplete=res;t.onerror=()=>rej(t.error)})}finally{db.close()}}
+const cifraMeta=()=>{try{return JSON.parse(localStorage.getItem('cx_cifra'))||null}catch(_){return null}};
+async function setCifra(key,salt){
+  const chk=await encryptObj(key,{ok:1});
+  await dkPut('cifra',key);
+  localStorage.setItem('cx_cifra',JSON.stringify({salt:b64(salt),...chk}));
+  CKEY=key;SALT=salt;
+}
+async function loadCifra(){
+  CKEY=null;SALT=null;
+  const m=cifraMeta();if(!m||!m.salt)return;
+  const k=await dkGet('cifra').catch(()=>null);
+  if(k){CKEY=k;SALT=unb64(m.salt)}
+}
+async function askCifra(){
+  for(;;){
+    const pw=prompt('Elegí tu clave de cifrado (mínimo 6 caracteres). Cifra tus copias de seguridad y el modo online; para entrar a la app no se pide. Si la olvidás, las copias no se pueden abrir:');
+    if(pw===null)throw new Error('cancel');
+    if(pw.length<6){alert('La clave tiene que tener al menos 6 caracteres.');continue}
+    const pw2=prompt('Repetí la clave de cifrado:');
+    if(pw2===null)throw new Error('cancel');
+    if(pw2!==pw){alert('Las claves no coinciden. Probá de nuevo.');continue}
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    await setCifra(await deriveKey(pw,salt),salt);return;
+  }
+}
 const isDevice=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}').mode==='device'}catch(_){return false}};
 
 /* ---------- estado ---------- */
@@ -164,7 +195,7 @@ const OSLAB={pend:'Sin presentar',pres:'Presentada',cobr:'Cobrada por la obra so
 
 async function save(){
   const blob=await encryptObj(KEY,S);
-  localStorage.setItem(LS,JSON.stringify(SALT?{v:1,salt:b64(SALT),...blob}:{v:2,mode:'device',...blob}));
+  localStorage.setItem(LS,JSON.stringify({v:2,mode:'device',...blob}));
 }
 function migrate(){
   const d=blank();
@@ -182,9 +213,9 @@ function migrate(){
 }
 async function unlock(pass){
   const raw=localStorage.getItem(LS);
-  if(!raw){ // primera vez: sin clave (pass===null) o con clave
-    if(pass===null){SALT=null;KEY=await deviceKey(true)}
-    else{SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(pass,SALT)}
+  if(!raw){ // primera vez: se elige la clave de cifrado (no se pide para entrar)
+    KEY=await deviceKey(true);
+    if(pass){const salt=crypto.getRandomValues(new Uint8Array(16));await setCifra(await deriveKey(pass,salt),salt)}else await loadCifra();
     S=blank();await save();return true;
   }
   const o=JSON.parse(raw);
@@ -192,29 +223,24 @@ async function unlock(pass){
     const key=await deviceKey(false);
     if(!key)throw new Error('nokey');
     try{S=await decryptObj(key,o)}catch(_){throw new Error('nokey')}
-    SALT=null;KEY=key;migrate();return true;
+    KEY=key;await loadCifra();migrate();return true;
   }
+  /* datos cifrados con la clave de cifrado (copia restaurada, consultorio traído de la cuenta o versión anterior
+     con clave para entrar): se pide una sola vez y después quedan guardados con la llave del dispositivo */
+  if(!pass)return false;
   const salt=unb64(o.salt);
   const key=await deriveKey(pass,salt);
   try{S=await decryptObj(key,o);}catch(e){return false;}
-  SALT=salt;KEY=key;
+  await setCifra(key,salt);
+  KEY=await deviceKey(true);
   migrate();
   return true;
 }
 
-/* copia portable: sin clave en el dispositivo, la copia se cifra con una clave propia */
+/* copia portable: se cifra con la clave de cifrado (si todavía no hay una, se pide ahora y queda guardada) */
 async function portableCore(){
-  const raw=JSON.parse(localStorage.getItem(LS));
-  if(raw.salt)return raw;
-  let pw='';
-  for(;;){
-    pw=prompt('Poné una clave para esta copia (mínimo 6 caracteres). La vas a necesitar para restaurarla en cualquier dispositivo. Si la olvidás, la copia no se puede abrir:');
-    if(pw===null)throw new Error('cancel');
-    if(pw.length>=6)break;
-    alert('La clave tiene que tener al menos 6 caracteres.');
-  }
-  const salt=crypto.getRandomValues(new Uint8Array(16));
-  return {v:1,salt:b64(salt),...await encryptObj(await deriveKey(pw,salt),S)};
+  if(!CKEY)await askCifra();
+  return {v:1,salt:b64(SALT),...await encryptObj(CKEY,S)};
 }
 
 /* ---------- lógica ---------- */
@@ -335,18 +361,17 @@ function lockView(){
     <button style="width:100%" data-act="import">Restaurar una copia</button><input type="file" id="imp" accept=".json,application/json" hidden></div>`;
   }
   if(first)return `<div class="lock"><h1>Consultorio</h1>
-  <p class="mut">Tus datos quedan guardados y cifrados en este dispositivo. Podés agregar una clave si querés protegerlos más.</p>
-  <form data-form="unlock"><p class="err">${esc(ui.err)}</p><button style="width:100%">Empezar</button></form>
-  <details style="margin-top:22px;text-align:left"><summary class="mut" style="cursor:pointer">Prefiero proteger con una clave</summary>
-  <form data-form="unlock" style="margin-top:10px"><input type="password" name="p" autocomplete="off" placeholder="Clave (mínimo 6 caracteres)" required minlength="6">
-  <input type="password" name="p2" placeholder="Repetir clave" required style="margin-top:8px">
-  <p class="mut" style="margin:.6em 0">Si la olvidás, no se pueden recuperar los datos.</p><button class="sec" style="width:100%">Crear con clave y entrar</button></form></details>
-  <p class="mut" style="margin-top:18px;text-align:left"><b>Importante:</b> sin clave, si se borran los datos del navegador se pierde todo. Por eso la app te va a recordar hacer copias de seguridad.</p></div>`;
+  <p class="mut">Tus datos quedan guardados y cifrados en este dispositivo, y la app abre directo, sin clave.</p>
+  <p class="mut" style="text-align:left">Elegí tu <b>clave de cifrado</b>: protege tus copias de seguridad y el modo online. No se pide para entrar. Anotala: si la olvidás, las copias no se pueden abrir.</p>
+  <form data-form="unlock"><input type="password" name="p" autocomplete="new-password" placeholder="Clave de cifrado (mínimo 6 caracteres)" required minlength="6">
+  <input type="password" name="p2" autocomplete="new-password" placeholder="Repetir clave" required style="margin-top:8px">
+  <p class="err">${esc(ui.err)}</p><button style="width:100%">Empezar</button></form>
+  <div class="lockx"><button class="lnk" data-act="import">Ya tengo una copia: restaurarla</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
+  <p class="mut" style="margin-top:18px;text-align:left"><b>Importante:</b> si se borran los datos del navegador, se pierde todo. Por eso la app te va a recordar hacer copias de seguridad.</p></div>`;
   return `<div class="lock"><h1>Consultorio</h1>
-  <p class="mut">${first?'Elegí una clave para proteger tus datos (mínimo 6 caracteres). Si la olvidás, no se pueden recuperar.':'Ingresá tu clave'}</p>
-  <form data-form="unlock"><input type="password" name="p" autocomplete="off" placeholder="Clave" required minlength="${first?6:1}" autofocus>
-  ${first?'<input type="password" name="p2" placeholder="Repetir clave" required style="margin-top:8px">':''}
-  <p class="err">${esc(ui.err)}</p><button style="width:100%">${first?'Crear y entrar':'Entrar'}</button></form></div>`;
+  <p class="mut">Escribí tu clave de cifrado para abrir estos datos en este dispositivo. Es una sola vez: después la app abre directo.</p>
+  <form data-form="unlock"><input type="password" name="p" autocomplete="off" placeholder="Clave de cifrado" required autofocus>
+  <p class="err">${esc(ui.err)}</p><button style="width:100%">Abrir</button></form></div>`;
 }
 const gearBtn=`<button class="icon" data-act="aj" aria-label="Ajustes">${GEAR}</button>`;
 
@@ -472,7 +497,7 @@ function ajustesView(){
   <div class="box"><p class="mut" style="margin-top:0">${st.lastBackup?'Última copia: '+esc(st.lastBackup.split('-').reverse().join('/'))+'.':'Todavía no hiciste ninguna copia.'}</p><p class="mut">Tus datos viven solo en este teléfono. Si borrás los datos del navegador o perdés el equipo, se pierden. Descargá una copia cifrada seguido y guardala en Drive o mandátela por mail.</p>
   <div class="row wrap"><button data-act="export">Descargar copia</button><button class="sec" data-act="import">Restaurar copia</button></div>
   <input type="file" id="imp" accept=".json,application/json" hidden></div>
-  <div class="row wrap" style="margin-top:14px"><button class="sec" data-act="chpass">${SALT?'Cambiar clave':'Proteger con clave'}</button>${SALT?'<button class="sec" data-act="nopass">Quitar clave</button><button class="sec" data-act="lock">Bloquear ahora</button>':''}</div>`;
+  <div class="row wrap" style="margin-top:14px"><button class="sec" data-act="chpass">${SALT?'Cambiar clave de cifrado':'Elegir clave de cifrado'}</button></div><p class="mut">La clave de cifrado protege tus copias de seguridad y el modo online. Para entrar a la app no se pide.</p>`;
 }
 
 /* ayudas de las hojas, compartidas con los módulos */
@@ -512,13 +537,9 @@ function modalView(){
     ${btns()}</form>
     ${m.id?`<div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--line);text-align:center"><button type="button" class="lnk" style="color:var(--bad,#c0392b);font-size:.85rem" data-act="delpat" data-id="${m.id}">Eliminar este paciente…</button></div>`:''}`;
   }else if(m.t==='pass'){
-    inner=`<h1 class="sm">${SALT?'Cambiar clave':'Proteger con clave'}</h1><form data-form="pass"><label>Clave nueva (mínimo 6 caracteres)</label><input type="password" name="p" minlength="6" required>
+    inner=`<h1 class="sm">${SALT?'Cambiar clave de cifrado':'Elegir clave de cifrado'}</h1><p class="mut">Cifra tus copias de seguridad y lo que sube al modo online. Para entrar a la app no se pide. Si la olvidás, las copias hechas con ella no se pueden abrir.</p><form data-form="pass"><label>Clave nueva (mínimo 6 caracteres)</label><input type="password" name="p" minlength="6" required>
     <label>Repetir</label><input type="password" name="p2" required><p class="err">${esc(ui.err)}</p>
-    <div class="btns"><button>${SALT?'Cambiar':'Poner clave'}</button><button type="button" class="sec" data-act="close">Volver</button></div></form>`;
-  }else if(m.t==='nopass'){
-    inner=`<h1 class="sm">Quitar clave</h1><p class="mut">La app va a abrir directo, sin pedir clave. Los datos siguen cifrados en este dispositivo, pero si se borran los datos del navegador se pierden: hacé copias de seguridad.</p>
-    <form data-form="nopass"><label>Tu clave actual</label><input type="password" name="p" required><p class="err">${esc(ui.err)}</p>
-    <div class="btns"><button>Quitar clave</button><button type="button" class="sec" data-act="close">Volver</button></div></form>`;
+    <div class="btns"><button>${SALT?'Cambiar':'Guardar clave'}</button><button type="button" class="sec" data-act="close">Volver</button></div></form>`;
   }
   return `<div class="modal" data-act="bg"><div class="sheet">${inner}</div></div>`;
 }
@@ -594,10 +615,6 @@ document.addEventListener('click',async e=>{
   else if(a==='setamt'){const f=t.closest('form');if(f&&f.elements[d.name]){f.elements[d.name].value=d.v;syncPills(f,d.name);updSum(f)}}
   else if(a==='lock'){lock()}
   else if(a==='chpass'){ui.err='';ui.modal={t:'pass'};render()}
-  else if(a==='nopass'){
-    if(window.NUBE&&NUBE.meta&&NUBE.meta().on){alert('Con el Modo online activo la clave es obligatoria. Desactivá el modo online primero.');return}
-    ui.err='';ui.modal={t:'nopass'};render();
-  }
   else if(a==='bksnooze'){S.settings.bkSnooze=addDays(today(),1);await save();render()}
   else if(a==='export'){
     S.settings.lastBackup=today();await save();
@@ -687,17 +704,12 @@ document.addEventListener('submit',async e=>{
   else if(k==='pass'){
     if(v.p!==v.p2){ui.err='Las claves no coinciden';render();return}
     const was=!!SALT;
-    SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(v.p,SALT);ui.err='';ui.modal=null;await go();
-    alert(was?'Clave cambiada. Descargá una copia nueva: las anteriores usan la clave vieja.':'Listo: desde ahora la app pide la clave cuando pasás más de 10 minutos fuera de ella. Si la olvidás, no se recupera.');
-  }
-  else if(k==='nopass'){
-    let ok=false;
-    try{await decryptObj(await deriveKey(v.p,SALT),JSON.parse(localStorage.getItem(LS)));ok=true}catch(_){}
-    if(!ok){ui.err='Clave incorrecta';render();return}
-    KEY=await deviceKey(true);SALT=null;ui.err='';ui.modal=null;await go();
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    await setCifra(await deriveKey(v.p,salt),salt);ui.err='';ui.modal=null;await go();
+    alert(was?'Clave de cifrado cambiada. Las copias anteriores se siguen abriendo con la clave vieja: hacé una copia nueva.':'Listo: tus copias y el modo online se cifran con esta clave. Para entrar a la app no se pide. Si la olvidás, no se recupera.');
   }
 });
-function lock(){S=null;KEY=null;SALT=null;ui=freshUi();hideToast();render();if(isDevice())autoEnter()}
+function lock(){S=null;KEY=null;SALT=null;CKEY=null;ui=freshUi();hideToast();render();if(isDevice())autoEnter()}
 /* sin clave: se abre sola con la llave del dispositivo */
 async function autoEnter(){
   if(!isDevice())return;
@@ -713,12 +725,6 @@ document.addEventListener('touchend',e=>{
   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
   if(Math.abs(dx)>70&&Math.abs(dy)<45){ui.date=addDays(ui.date,dx<0?1:-1);render()}
 },{passive:true});
-let hiddenAt=0;const LOCK_MS=600000; /* pide la clave tras 10 min fuera de la app */
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
-  if(!ui.locked&&SALT&&hiddenAt&&Date.now()-hiddenAt>LOCK_MS)lock();
-  hiddenAt=0;
-});
 
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();

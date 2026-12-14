@@ -42,9 +42,9 @@ Para que el usuario pueda escribir un código en vez de abrir el enlace, agregar
 ## Cómo funciona
 
 - En el dispositivo, el núcleo (pacientes, turnos, cobros, ajustes) es un bloque cifrado y cada registro de historia clínica es otro bloque cifrado.
-- Cada bloque se sube como una fila de `records`. La clave de cifrado se deriva de la contraseña del usuario y nunca sale del dispositivo.
+- Cada bloque se sube como una fila de `records`. La llave se deriva de la clave de cifrado que el usuario elige al empezar, queda guardada (no extraíble) en el dispositivo y nunca sale de él.
 - Si dos dispositivos cambian cosas distintas, se unen registro por registro y gana el cambio más nuevo. Los borrados se propagan.
-- Si la clave se cambia en un dispositivo, los otros piden la clave nueva.
+- Si la clave de cifrado se cambia en un dispositivo, los otros la piden una vez.
 - La cuenta (Google, Facebook o email) solo identifica al usuario: no reemplaza a la clave. **Sin la clave, los datos de la nube no se pueden abrir.**
 
 ## Qué no hace todavía

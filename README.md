@@ -44,7 +44,7 @@ Tres pestañas (**Hoy**, **Pacientes**, **Plata**) y un engranaje de Ajustes.
   - **Todo se completa solo:** el valor del turno viene del paciente, la hora sale de un combo y arranca en el horario habitual de ese paciente, y la repetición es un combo (no repetir, 4, 8, 12, 24 semanas o todo el año).
   - **Cobros:** botones para la deuda completa o una sesión, el medio de pago como botones con el último usado ya elegido, y la nota opcional escondida.
   - **Obra social:** al elegirla en un paciente se completan sola lo que paga y el copago habitual.
-- **Ajustes:** cobrar o no la cancelación tardía y la falta sin aviso, firma de los mensajes, obras sociales, copia de seguridad (con aviso si pasaron 15 días o más) y cambio de clave.
+- **Ajustes:** cobrar o no la cancelación tardía y la falta sin aviso, firma de los mensajes, obras sociales, copia de seguridad (con aviso si pasaron 15 días o más) y cambio de la clave de cifrado.
 
 ## Cómo se calculan los números
 
@@ -69,15 +69,15 @@ Antes de usarlo con una obra social conviene confirmar sus fechas y formatos en 
 
 1. Abrir el link en Chrome (Android) o Safari (iPhone).
 2. Menú del navegador → **Agregar a pantalla de inicio**.
-3. La primera vez pide crear una clave (mínimo 6 caracteres).
+3. La primera vez pide elegir la clave de cifrado (mínimo 6 caracteres). Cifra las copias y el modo online; para entrar no se pide.
 
 ## Privacidad y datos
 
-- Los datos se guardan **solo en el teléfono**, cifrados con la clave (AES-GCM, clave derivada con PBKDF2). No hay servidor ni base de datos.
+- Los datos se guardan **solo en el teléfono**, cifrados (AES-GCM) con una llave del dispositivo. Las copias y el modo online se cifran con la clave de cifrado (PBKDF2). No hay servidor ni base de datos.
 - Este repositorio contiene únicamente el código. Nunca hay datos de pacientes acá.
 - La app se bloquea sola si se sale a otra aplicación más de 30 segundos. Un salto corto (por ejemplo, a WhatsApp) no la bloquea.
 - El teléfono se normaliza para el link de WhatsApp: acepta `11 2345 6789`, `011 15 2345 6789`, `+54 9 11 2345 6789` y similares (Argentina). Un celular sin código de área no genera link. Números de otros países se usan tal cual, con código de país.
-- **No hay recuperación de clave.** Si se olvida, los datos no se pueden abrir.
+- **No hay recuperación de la clave de cifrado.** Si se olvida, las copias hechas con ella no se pueden abrir.
 - **Si se borran los datos del navegador o se pierde el celular, se pierde todo.** Descargar una copia de seguridad seguido (Ajustes → Descargar copia) y guardarla en Drive o enviarla por mail. El archivo está cifrado con la clave que tenía al momento de descargarlo.
 - Las notas del paciente son para datos administrativos. La información clínica va en la Historia clínica, que se guarda aparte, cifrada registro por registro.
 

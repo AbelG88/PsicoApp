@@ -80,7 +80,7 @@ sequenceDiagram
 
 **Puertas (gates).** Antes de mostrar la app, `CX.advance()` recorre los módulos y muestra la primera pantalla de puerta que quede pendiente: primero **Legal** (aceptar términos de la versión vigente) y después **Inicio** (elegir profesión y módulos). Cuando no queda ninguna se emite `ready`.
 
-**Bloqueo automático.** Si el usuario tiene clave y la app queda 10 minutos en segundo plano, se vuelve a pedir (`LOCK_MS`). Sin clave no hay bloqueo, porque la llave vive en el dispositivo.
+**Sin bloqueo.** La app no pide clave para entrar: el núcleo se guarda siempre con la llave del dispositivo. La clave de cifrado (`CKEY`, sal en `SALT` y `cx_cifra`) solo cifra las copias y la fila `core` del modo online.
 
 ## 5. Cómo se procesa una acción
 

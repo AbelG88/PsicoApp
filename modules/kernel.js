@@ -422,7 +422,7 @@ CX.restore=async function(file){
     const core=o.v===2?o.core:o;
     if(!core||!core.salt||!core.iv||!core.ct)throw 0;
     if(o.v===2&&!Array.isArray(o.vault))throw 0;
-    if(!confirm('Esto reemplaza todos los datos actuales por los de la copia. Después vas a entrar con la clave que tenía esa copia. ¿Seguir?'))return;
+    if(!confirm('Esto reemplaza todos los datos actuales por los de la copia. Después te va a pedir, una sola vez, la clave de cifrado de esa copia. ¿Seguir?'))return;
     localStorage.setItem(LS,JSON.stringify(core));
     if(await CX.vault.open()||CX.vault.ok)await CX.vault.replace(o.v===2?o.vault.map(r=>({...r,dirty:1})):[]);
     localStorage.setItem('cx_keepvault','1');CX.touch();

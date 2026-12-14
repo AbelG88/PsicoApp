@@ -32,7 +32,7 @@ flowchart LR
 ### CU-01 · Empezar a usar la app
 **Módulos:** base, panel, legal.
 
-1. Abre la app (instalada o desde el navegador). Toca **Empezar** (sin clave) o elige "Prefiero proteger con una clave".
+1. Abre la app (instalada o desde el navegador). Elige su **clave de cifrado** (para las copias y el modo online) y toca **Empezar**. Para entrar no se pide clave.
 2. Acepta los términos y la política de privacidad (puerta de **legal**).
 3. Elige su profesión y qué módulos quiere (puerta de **panel**). La app siembra prestaciones, secciones de la historia y frases propias de esa profesión.
 4. Carga su nombre, matrícula y CUIT en Ajustes.
@@ -121,14 +121,14 @@ flowchart LR
 
 ### CU-14 · Hacer y restaurar una copia de seguridad
 1. **Panel → Copia de seguridad → Descargar** o **Enviar copia** (a Drive, mail o WhatsApp).
-2. Para restaurar o cambiar de teléfono: instalar la app, **Restaurar una copia** y entrar con la clave de esa copia.
+2. Para restaurar o cambiar de teléfono: instalar la app, **Restaurar una copia** y escribir una sola vez la clave de cifrado de esa copia.
 
 La app recuerda hacerlo con la frecuencia elegida.
 
 ### CU-15 · Usar la app en varios dispositivos
 **Módulo:** nube (online).
 1. **Panel → Modo online → Activar**; iniciar sesión con Google, Facebook o email.
-2. En el otro dispositivo, instalar la app, activar el modo online con la misma cuenta y entrar con la misma clave.
+2. En el otro dispositivo, instalar la app, activar el modo online con la misma cuenta y escribir una sola vez la misma clave de cifrado.
 3. Los cambios se unen solos; si no hay conexión, se sincroniza al volver.
 
 ### CU-16 · Dejar de usar la app y llevarse todo
@@ -167,4 +167,3 @@ La app recuerda hacerlo con la frecuencia elegida.
 | Recordar copia de seguridad | Al abrir Hoy | Avisa si pasó el plazo o si nunca se hizo |
 | Avisar fin de prueba | `ready` | Un aviso diario en los últimos 7 días |
 | Sincronizar | `save`, volver a la app, abrir | Une los cambios con la nube |
-| Bloquear | 10 minutos fuera de la app (con clave) | Pide la clave |

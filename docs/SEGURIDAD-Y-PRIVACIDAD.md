@@ -22,27 +22,21 @@ Qué protege la app, cómo, y dónde están sus límites. Los datos de pacientes
 | Compresión | gzip antes de cifrar (marca `z:1`), lo que rinde varias veces más el almacenamiento |
 | Integridad | AES-GCM autentica: si el bloque se altera, no se puede abrir |
 
-### Dos modos de protección
+### Sin clave para entrar, con clave de cifrado
 
 ```mermaid
 flowchart LR
-  subgraph A["Con clave (modo clásico)"]
-    P["Clave del usuario"] -->|PBKDF2 + sal| K1["Llave AES"] --> D1[("núcleo en localStorage")]
-  end
-  subgraph B["Sin clave (por defecto)"]
-    DK["Llave AES no extraíble<br/>guardada en IndexedDB"] --> D2[("núcleo en localStorage")]
-  end
+  DK["Llave AES del dispositivo<br/>no extraíble, en IndexedDB"] --> D1[("núcleo en localStorage")]
+  P["Clave de cifrado<br/>(se elige al empezar)"] -->|PBKDF2 + sal| CK["Llave de cifrado<br/>no extraíble, en IndexedDB"]
+  CK --> C1[("copias de seguridad")]
+  CK --> C2[("fila core del modo online")]
 ```
 
-| | Con clave | Sin clave (por defecto) |
-|---|---|---|
-| Al abrir | Pide la clave | Entra solo |
-| Quién puede abrir los datos | Quien sepa la clave | Quien use este navegador en este dispositivo |
-| Bloqueo automático | Sí, a los 10 minutos fuera de la app | No |
-| Si se borran los datos del navegador | Se pierden, pero la copia los recupera | Se pierde también la llave: **sin copia no se recuperan** |
-| Cambiar de modo | Panel → "Proteger con clave" / "Quitar clave" | |
-
-**Por qué el modo sin clave existe.** Simplifica el primer uso: nadie olvida una clave que no puso. La contrapartida es que la llave vive en el mismo navegador, así que la app insiste con las copias de seguridad desde el primer paciente. Cuando se recomienda proteger con clave: si el dispositivo es compartido o el profesional maneja información especialmente delicada.
+- **Al abrir:** la app entra sola con la llave del dispositivo. No hay clave de ingreso ni bloqueo automático.
+- **Clave de cifrado:** se elige en la primera pantalla (mínimo 6 caracteres). La llave derivada queda guardada en el dispositivo (no extraíble), así que las copias y la sincronización no la vuelven a pedir. Se cambia en Panel → "Cambiar clave de cifrado".
+- **Se pide una sola vez** al abrir datos cifrados con ella en otro dispositivo: una copia restaurada, el consultorio traído de la cuenta online, o datos de la versión anterior que pedía clave para entrar. Después quedan con la llave del dispositivo.
+- **Quién puede abrir los datos:** quien use este navegador en este dispositivo. Las copias y la nube, solo quien sepa la clave de cifrado.
+- **Si se borran los datos del navegador:** se pierde la llave del dispositivo; sin copia no se recuperan.
 
 ### La bóveda
 

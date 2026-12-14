@@ -73,6 +73,7 @@ const NUBE={
   async sync(){
     const m=NUBE.meta();
     if(!m.on||ui.locked||!S||!S.x||!CX.vkey)return;
+    if(!CKEY){NUBE.set('err','Falta la clave de cifrado: elegila en Panel → Elegir clave de cifrado.');return}
     if(NUBE.busy){NUBE.again=true;return}
     if(navigator.onLine===false){NUBE.set('offline');return}
     NUBE.busy=true;NUBE.set('sync');
@@ -101,17 +102,17 @@ const NUBE={
         if(core&&core.rev!==mm.coreRev){
           if(core.body.salt!==b64(SALT)){
             localStorage.setItem(LS,JSON.stringify(core.body));localStorage.setItem('cx_keepvault','1');NUBE.setMeta({coreRev:core.rev,cursor});
-            localStorage.removeItem('cx_dirty');localStorage.setItem('cx_note','La clave se cambió en otro dispositivo. Entrá con la clave nueva.');
+            localStorage.removeItem('cx_dirty');localStorage.setItem('cx_note','La clave de cifrado se cambió en otro dispositivo. Escribí la nueva una vez para seguir.');
             NUBE.busy=false;lock();return;
           }
-          const R=await decryptObj(KEY,core.body);
+          const R=await decryptObj(CKEY,core.body);
           const ui0=CX.ui;
           if(CX.dirty&&R.x){S=NUBE.merge(S,R)}else{S=R;CX.dirty=false}
           migrate();CX.ensure();CX.snapshot();await _save();
           NUBE.setMeta({coreRev:core.rev});CX.ui=ui0;
         }
         if(!CX.dirty&&core)break;
-        const body=JSON.parse(localStorage.getItem(LS));
+        const body=await portableCore();
         if(!core){
           const {data,error}=await sb.from('records').insert({id:'core',kind:'core',rev:1,t:Date.now(),body}).select('rev,updated_at');
           if(error){if(error.code==='23505'){core=null;continue}throw error}
@@ -144,11 +145,11 @@ const NUBE={
   },
   /* primera activación en un dispositivo que ya tiene datos */
   async activar(){
-    if(!SALT){alert('Para usar el Modo online primero poné una clave: Panel → Proteger con clave. Con ella se cifran tus datos antes de subirlos.');return}
+    if(!CKEY){try{await askCifra()}catch(_){return}}
     if(!await NUBE.session())return CX.sheet('nube:login',{});
     const core=await NUBE.getCore();
     let same=false;
-    if(core&&core.body.salt===b64(SALT)){try{const R=await decryptObj(KEY,core.body);same=!!(R.x&&R.x.vk===S.x.vk)}catch(_){}}
+    if(core&&core.body.salt===b64(SALT)){try{const R=await decryptObj(CKEY,core.body);same=!!(R.x&&R.x.vk===S.x.vk)}catch(_){}}
     if(core&&!same)return CX.sheet('nube:choque',{email:NUBE.user.email});
     await NUBE.encender(!core);
   },
@@ -235,8 +236,8 @@ CX.def('nube',{
       NUBE.user=null;localStorage.removeItem('cx_nube');NUBE.set('off');await CX.refresh();
     },
     async usarnube(){
-      if(!confirm('Se van a reemplazar los datos de este dispositivo por los de la nube. Vas a entrar con la clave de esa cuenta. ¿Seguir?'))return;
-      if(await NUBE.bajar()){localStorage.setItem('cx_note','Listo. Entrá con la clave del consultorio de tu cuenta.');lock()}
+      if(!confirm('Se van a reemplazar los datos de este dispositivo por los de la nube. Después vas a escribir, una sola vez, la clave de cifrado de esa cuenta. ¿Seguir?'))return;
+      if(await NUBE.bajar()){localStorage.setItem('cx_note','Listo. Escribí la clave de cifrado del consultorio de tu cuenta (es una sola vez).');lock()}
     },
     async pisarnube(){
       if(!confirm('Se va a borrar lo que hay en la nube y se va a subir lo de este dispositivo. ¿Seguir?'))return;
@@ -284,7 +285,7 @@ NUBE.entrar=async function(){
     NUBE.setMeta({want:false});
     const ok=await NUBE.bajar();
     CX.ui.modal=null;
-    localStorage.setItem('cx_note',ok?`Encontramos tu consultorio (${NUBE.user.email||'cuenta conectada'}). Entrá con tu clave.`:'Esa cuenta todavía no tiene un consultorio guardado. Creá uno acá y después activá el Modo online desde el Panel.');
+    localStorage.setItem('cx_note',ok?`Encontramos tu consultorio (${NUBE.user.email||'cuenta conectada'}). Escribí tu clave de cifrado (es una sola vez).`:'Esa cuenta todavía no tiene un consultorio guardado. Creá uno acá y después activá el Modo online desde el Panel.');
     render();
   }else{NUBE.setMeta({want:false});CX.ui.modal=null;await CX.refresh();if(CX.page()&&CX.page().id==='nube:home')await NUBE.activar()}
 };
