@@ -22,11 +22,11 @@ const LIC={
   AL_VENCER:'lectura',
   /* precios en pesos argentinos (decididos el 15/12/2026); los links de pago, vacíos = se pide por contacto */
   PRECIO_UNICO:'$89.000, una sola vez',
-  LINK_UNICO:'',
+  LINK_UNICO:'https://mpago.la/2uaNn9s',
   PRECIO_MES:'$9.900 por mes',
-  LINK_MES:'',
+  LINK_MES:'https://mpago.la/1QHvbd5',
   PRECIO_ANIO:'$99.000 por año (2 meses gratis)',
-  LINK_ANIO:'',
+  LINK_ANIO:'https://mpago.la/2Ezv9Tc',
   /* acciones y formularios que se pueden usar en solo lectura (navegar, ver, imprimir, copiar, exportar;
      en el modo online, entrar, desconectarse, traer los datos y borrar la cuenta) */
   LECTURA:{

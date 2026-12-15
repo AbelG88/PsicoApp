@@ -10,7 +10,7 @@ En tu cuenta de Mercado Pago, creá un **link de pago** por cada plan, con monto
 | Suscripción mensual | $9.900 | Consultorio, suscripción modo nube: 1 mes |
 | Suscripción anual | $99.000 | Consultorio, suscripción modo nube: 1 año |
 
-Pasale los 3 links a Claude, o cargalos vos en `modules/lic.js` (`LINK_UNICO`, `LINK_MES`, `LINK_ANIO`) y subí el número de versión en `sw.js`.
+Los links están en `modules/lic.js` (`LINK_UNICO`, `LINK_MES`, `LINK_ANIO`, cargados el 15/12/2026). Si cambian, reemplazalos ahí y subí el número de versión en `sw.js`.
 
 Con links de pago, la suscripción no se debita sola: cada mes (o año) el cliente vuelve a pagar y le mandás un código nuevo. La app le avisa 7 días antes del vencimiento y le da 7 días de gracia después.
 
