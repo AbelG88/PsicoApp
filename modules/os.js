@@ -131,6 +131,7 @@ function reclamoText(s){
 const finOpts=sel=>`<option value="">Particular</option>`+S.fin.map(f=>`<option value="${f.id}" data-fee="${f.fee||0}" data-copago="${f.copago||0}"${f.id===sel?' selected':''}>${esc(f.name)}</option>`).join('')+(()=>{const faltan=PRESETS.map((pr,i)=>[pr,i]).filter(([pr])=>!S.fin.some(f=>norm(f.name)===norm(pr.name)));return faltan.length?`<optgroup label="Agregar con un toque">${faltan.map(([pr,i])=>`<option value="__p${i}">${esc(pr.name)}</option>`).join('')}</optgroup>`:''})()+`<option value="__new">Otra…</option>`;
 
 CX.def('os',{
+  tier:'paid',
   name:'Obras sociales y prepagas',desc:'Pacientes con obra social o prepaga: afiliado, autorización, planillas de asistencia, presentación, cobro y débitos',
   deps:['cobros'],
   coreActs:{

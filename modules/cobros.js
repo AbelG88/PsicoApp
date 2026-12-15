@@ -82,6 +82,7 @@ function plataView(){
 }
 
 CX.def('cobros',{
+  tier:'paid',
   name:'Cobros y deudas',desc:'Valor de cada sesión, cobros, deudas, la pestaña Plata y el reporte de deudas con avisos por WhatsApp',
   order:30,
   tabs:[{id:'plata',label:'Plata',order:30,view:()=>ui.fid&&CX.on('os')?finView():ui.rep?repView():plataView()}],

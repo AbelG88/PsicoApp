@@ -16,6 +16,7 @@ const AG={
 };
 
 CX.def('agenda',{
+  tier:'paid',
   name:'Agenda avanzada',desc:'Recordatorios en tanda por WhatsApp, prestaciones al agendar, aviso de turnos superpuestos y vacaciones',
   panel:[{sec:'fun',title:'Agenda: recordatorios y vacaciones',p:'agenda:cfg',sub:()=>'Mensaje de recordatorio y cancelación por período'}],
   pages:{

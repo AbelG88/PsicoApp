@@ -1,5 +1,7 @@
 # Licencias por módulo y aportes voluntarios
 
+> La prueba general y la suscripción con vencimiento están en [PRUEBA-Y-SUSCRIPCION.md](PRUEBA-Y-SUSCRIPCION.md). Lo de abajo describe los códigos `lic`, `mod` y `don`, que siguen valiendo.
+
 Hay **dos conceptos distintos** que usan el mismo mecanismo técnico (códigos firmados):
 
 | | Licencia | Aporte |

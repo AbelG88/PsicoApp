@@ -294,7 +294,9 @@ render=function(){
 };
 CX.gates={};
 /* gancho de licencia: lic.js lo define; devuelve false para impedir cargar datos con la prueba vencida */
-CX.guard=null;
+CX.guard=null;   /* (nombre de forma 'mod:forma') => false para frenarla; lo define lic.js */
+CX.actGuard=null; /* (nombre de acción 'mod:acción') => false para frenarla; lo define lic.js */
+CX.puede=null;    /* igual, sin avisar: para saltear el agregado de un módulo a una forma de la base */
 
 /* ---------- eventos ---------- */
 CX.intercept={
@@ -316,7 +318,7 @@ document.addEventListener('click',e=>{
   if(h&&S&&S.x&&h(t.dataset,t,e)){e.stopPropagation();e.preventDefault()}
   else if(S&&S.x){
     /* acciones de la base (data-act sin prefijo) que atiende un módulo activo */
-    for(const m of CX.active()){const f=m.coreActs&&m.coreActs[a];if(f){e.stopPropagation();Promise.resolve(f(t.dataset,t,e)).catch(err=>{console.error('[cx] coreAct',a,err);toast('Algo falló. Probá de nuevo.')});return}}
+    for(const m of CX.active()){const f=m.coreActs&&m.coreActs[a];if(f){e.stopPropagation();if(CX.actGuard&&CX.actGuard(m.id+':'+a)===false){e.preventDefault();return}Promise.resolve(f(t.dataset,t,e)).catch(err=>{console.error('[cx] coreAct',a,err);toast('Algo falló. Probá de nuevo.')});return}}
   }
 },true);
 CX.act=async function(name,d,t,e){
@@ -326,6 +328,7 @@ CX.act=async function(name,d,t,e){
     if(name==='go')return CX.go(d.p,d.id?{id:d.id}:{});
     if(name==='sheet')return CX.sheet(d.s,{...d});
     const i=name.indexOf(':'),mod=CX.mods[name.slice(0,i)],fn=mod&&mod.acts&&mod.acts[name.slice(i+1)];
+    if(fn&&CX.actGuard&&CX.actGuard(name)===false)return;
     if(fn)await fn(d,t,e);
   }catch(err){console.error('[cx] act',name,err);toast('Algo falló. Probá de nuevo.')}
 };
@@ -341,6 +344,7 @@ document.addEventListener('submit',e=>{
   if(!S||!S.x)return;
   for(const m of CX.active()){
     const h=m.coreForms&&m.coreForms[k];
+    if(h&&CX.puede&&!CX.puede(m.id+':'+k))continue;
     if(h&&h(Object.fromEntries(new FormData(f)),f)===false){e.preventDefault();e.stopPropagation();return}
   }
   /* formularios de la base que guarda un módulo activo */
