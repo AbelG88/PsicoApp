@@ -16,7 +16,7 @@ label{font-size:.85rem;color:#6d756f;display:block;margin-top:12px}.ok{color:#2b
 <div class="box"><b>2. Datos del cliente</b>
 <label>Tipo de código</label><select id="tipo" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0"><option value="lic">Pago único: modo local con todos los módulos (sin vencimiento)</option><option value="sus">Suscripción: modo nube + todos los módulos (vence en una fecha)</option><option value="mod">Licencia de módulos sueltos (elegí cuáles)</option><option value="don">Aporte voluntario</option></select>
 <div id="modsw"><label>Módulos incluidos (ids separados por coma: cobros, os, hc, fac, agenda, nube)</label><input id="mods" placeholder="cobros, os"></div>
-<div id="susw"><label>Vence el (último día de la suscripción)</label><input id="h" type="date"></div>
+<div id="susw"><label>Vence el (último día de la suscripción)</label><input id="h" type="date"><div style="display:flex;gap:8px"><button class="sec" type="button" id="mas1m">+1 mes desde hoy</button><button class="sec" type="button" id="mas1a">+1 año desde hoy</button></div></div>
 <label>Nombre o email del cliente</label><input id="n" placeholder="Lic. Ana Pérez">
 <button id="gen">Generar código</button>
 <label>Código</label><textarea id="out" rows="5" readonly></textarea>
@@ -36,6 +36,8 @@ if(localStorage.getItem('cx_priv'))load(localStorage.getItem('cx_priv'));
 const tipoUI=()=>{$('modsw').style.display=$('tipo').value==='mod'?'':'none';$('susw').style.display=$('tipo').value==='sus'?'':'none';
   if($('tipo').value==='sus'&&!$('h').value){const d=new Date();d.setMonth(d.getMonth()+1);$('h').value=d.toISOString().slice(0,10)}};
 $('tipo').onchange=tipoUI;tipoUI();
+const desde=(m)=>{const d=new Date();d.setMonth(d.getMonth()+m);$('h').value=d.toISOString().slice(0,10)};
+$('mas1m').onclick=()=>desde(1);$('mas1a').onclick=()=>desde(12);
 $('gen').onclick=async()=>{
   if(!KEY){alert('Primero cargá la clave privada.');return}
   const n=$('n').value.trim();if(!n){alert('Poné el nombre o email.');return}

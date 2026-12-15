@@ -28,13 +28,23 @@ Rama `prueba-y-suscripcion`. Todavía **no cobra nada**: no hay links de pago ni
 
 ## Cobro (a definir)
 
-- **Fase 1, sin integración:** `LIC.PRECIO_UNICO` / `LIC.LINK_UNICO` y `LIC.PRECIO_SUS` / `LIC.LINK_SUS` con links de Mercado Pago. Al ver el pago se genera el código y se manda por mail o WhatsApp.
+- **Fase 1, sin integración:** links de Mercado Pago en `LIC.LINK_UNICO`, `LIC.LINK_MES` y `LIC.LINK_ANIO` (vacíos = se pide por mail). Al ver el pago se genera el código y se manda por mail o WhatsApp.
 - **Fase 2, automática:** suscripción de Mercado Pago (preapproval) + Edge Function de Supabase que recibe el webhook, firma el código con la clave privada guardada como secreto y lo entrega.
+
+## Precios (decididos el 15/12/2026)
+
+- Pago único: $89.000.
+- Suscripción: $9.900 por mes o $99.000 por año (2 meses gratis). En `tools/codigos.html`, "+1 mes" o "+1 año" arman la fecha de vencimiento.
+
+Referencia (precios por mes revisados en oct. 2026): Turnito Plus $12.000, AgendaPro Individual $13.900, AgendApp $18.000, PsicoAgenda $20.000, MedicAI $31.339.
+
+## Recordatorios por WhatsApp
+
+Ya existen en la agenda avanzada: recordatorios en tanda para el día siguiente, cada uno abre WhatsApp con el mensaje listo y se manda con un toque. Un envío automático sin tocar nada necesitaría la API de WhatsApp Business (Meta), con costo por mensaje y un servidor; quedaría para la suscripción.
 
 ## Decisiones pendientes
 
-1. Precios del pago único y de la suscripción, y período.
-2. Medio de pago.
+1. Medio de pago.
 
 ## Pruebas hechas
 

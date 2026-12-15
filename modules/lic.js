@@ -20,10 +20,13 @@ const LIC={
   AVISO_DIAS:7,
   GRACIA_DIAS:7,
   AL_VENCER:'lectura',
-  PRECIO_UNICO:'',      /* ej. 'ARS 60.000, una sola vez'; vacío = no se muestra */
-  LINK_UNICO:'',        /* link de pago (Mercado Pago); vacío = se pide por contacto */
-  PRECIO_SUS:'',        /* ej. 'ARS 9.000 por mes' */
-  LINK_SUS:'',          /* link de suscripción (Mercado Pago) */
+  /* precios en pesos argentinos (decididos el 15/12/2026); los links de pago, vacíos = se pide por contacto */
+  PRECIO_UNICO:'$89.000, una sola vez',
+  LINK_UNICO:'',
+  PRECIO_MES:'$9.900 por mes',
+  LINK_MES:'',
+  PRECIO_ANIO:'$99.000 por año (2 meses gratis)',
+  LINK_ANIO:'',
   /* acciones y formularios que se pueden usar en solo lectura (navegar, ver, imprimir, copiar, exportar;
      en el modo online, entrar, desconectarse, traer los datos y borrar la cuenta) */
   LECTURA:{
@@ -83,14 +86,14 @@ const LIC={
   },
   /* los dos planes, explicados igual en todos lados */
   planes(){
-    const btn=(link,precio,txt)=>link?`<a class="btn" target="_blank" rel="noopener" href="${link}">${txt}${precio?' · '+esc(precio):''}</a>`:(precio?`<p class="med">${esc(precio)}</p>`:'');
+    const btn=(link,precio,txt)=>link?`<a class="btn" target="_blank" rel="noopener" href="${link}">${txt}${precio?' · '+esc(precio):''}</a>`:(precio?`<div class="med">${esc(precio)}</div>`:'');
     const unico=LIC.ents.all,sus=LIC.susAlDia();
     return `<div class="box"><div class="med">💻 Pago único · Modo local${unico?' <span class="ok">(activo)</span>':''}</div>
-      <p class="mut">Pagás una sola vez y usás Consultorio en este dispositivo con <b>todos los módulos</b>: historia clínica, cobros, obras sociales, facturación y agenda avanzada, y <b>también los módulos nuevos que salgan</b>. Tus datos quedan solo en tu dispositivo, cifrados, con copias de seguridad. <b>No incluye el modo nube.</b></p>
+      <p class="mut">Pagás una sola vez y usás Consultorio en este dispositivo con <b>todos los módulos</b>: historia clínica, cobros, obras sociales, facturación y agenda avanzada con recordatorios de turnos por WhatsApp, y <b>también los módulos nuevos que salgan</b>. Tus datos quedan solo en tu dispositivo, cifrados, con copias de seguridad. <b>No incluye el modo nube.</b></p>
       ${unico?'':btn(LIC.LINK_UNICO,LIC.PRECIO_UNICO,'Comprar')}</div>
       <div class="box"><div class="med">☁️ Suscripción · Modo nube${sus?' <span class="ok">(activa)</span>':''}</div>
-      <p class="mut">Pagás por período. Incluye <b>todos los módulos, actuales y nuevos</b>, y además el <b>modo nube</b>: tus datos cifrados en una base de datos, con resguardo y sincronización entre tu celular, tablet y computadora. Funciona mientras la suscripción esté al día.</p>
-      ${sus?'':btn(LIC.LINK_SUS,LIC.PRECIO_SUS,'Suscribirme')}</div>
+      <p class="mut">Pagás por mes o por año. Incluye <b>todos los módulos, actuales y nuevos</b> (también los recordatorios por WhatsApp), y además el <b>modo nube</b>: tus datos cifrados en una base de datos, con resguardo y sincronización entre tu celular, tablet y computadora. Funciona mientras la suscripción esté al día.</p>
+      ${sus?'':btn(LIC.LINK_MES,LIC.PRECIO_MES,'Suscribirme por mes')+btn(LIC.LINK_ANIO,LIC.PRECIO_ANIO,'Suscribirme por año')}</div>
       <p class="mut">Siempre gratis: agenda, pacientes y copias de seguridad. Sin plan, la historia clínica queda en solo lectura: la seguís viendo, imprimiendo y entregando al paciente, pero no podés sumar notas. Durante los ${LIC.TRIAL_DIAS} días de prueba podés usar todo, incluido el modo nube.</p>`;
   },
   etiqueta(id){
@@ -98,7 +101,7 @@ const LIC={
     return e==='unico'?'<span class="ok">Pago único</span>':e==='licencia'?'<span class="ok">Licencia activa</span>':e==='suscripcion'?'<span class="ok">Suscripción</span>':e==='gracia'?`<span class="err">Renovar: ${LIC.diasGracia()} días</span>`:e==='prueba'?`Prueba: ${LIC.diasPrueba()} días`:e==='vencida'?(LIC.AL_VENCER==='lectura'?'<span class="err">Solo lectura</span>':'<span class="err">Sin suscripción</span>'):'Gratis';
   },
   comprar(){
-    return LIC.LINK_UNICO||LIC.LINK_SUS
+    return LIC.LINK_UNICO||LIC.LINK_MES||LIC.LINK_ANIO
       ?'<p class="mut">Después del pago te llega un código para pegar acá abajo.</p>'
       :`<p class="mut">Para comprar o suscribirte escribí a <b>${esc(LEGAL.CONTACTO)}</b> y te mandamos el código.</p>`;
   },
