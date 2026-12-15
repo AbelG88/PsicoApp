@@ -203,7 +203,7 @@ CX.gates.inicio=function(){
   const mods=CX.order.map(i=>CX.mods[i]).filter(m=>!m.core);
   const prod=typeof LIC!=='undefined'&&LIC.paid().length?LIC.producto():null;
   return `<div class="gate"><h1>Armemos tu consultorio</h1><p class="sub">Elegí tu profesión y qué querés usar. Después lo podés cambiar desde el Panel.</p>
-  ${prod?`<div class="banner"><b>Tu producto: ${esc(prod.txt)}</b><br>${prod.t==='demo'?'Durante la demo podés usar todo, incluido el modo nube. Después elegís pago único (modo local) o suscripción (modo nube).':'Lo ves y lo cambiás en Panel → Prueba, pago único y suscripción.'}</div>`:''}
+  ${prod?`<div class="banner"><b>Tu producto: ${esc(prod.txt)}</b><br>${prod.t==='demo'?'Durante la demo podés usar todos los módulos; el modo nube es parte de la suscripción. Después elegís pago único (modo local) o suscripción (modo nube).':'Lo ves y lo cambiás en Panel → Prueba, pago único y suscripción.'}</div>`:''}
   <form data-form="x:panel:inicio"><input type="hidden" name="prof" value="psico">
   <label>Profesión</label><div class="pills">${Object.entries(CX.PROFS).map(([k,p])=>`<button type="button" class="pill${k==='psico'?' on':''}" data-act="x:panel:prof" data-v="${k}">${esc(p.n)}</button>`).join('')}</div>
   <label>Tu nombre, como querés que figure</label><input name="name" value="${esc(S.settings.name)}" placeholder="Lic. / Dr. / Dra. …">

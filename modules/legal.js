@@ -2,7 +2,7 @@
 /* Legales y privacidad: aceptación de términos, textos, aviso para pacientes,
    guía de cumplimiento y herramientas para los derechos del paciente. */
 const LEGAL={
-  V:'1.2',FECHA:'15 de diciembre de 2026',
+  V:'1.3',FECHA:'15 de diciembre de 2026',
   CONTACTO:'abel.edgardo.garcia.88@gmail.com',
   docs:{
     terms:{n:'Términos y condiciones',t:()=>`
@@ -31,7 +31,7 @@ const LEGAL={
 <p>La aplicación prepara los datos de tus comprobantes y guarda sus números, pero la emisión se hace en ARCA. Verificar los datos, emitir en término y cumplir con tus obligaciones fiscales es tu responsabilidad. Los recibos que genera la aplicación son constancias de pago y no reemplazan a la factura.</p>
 <h2>8. Prueba gratis, pago único y suscripción</h2>
 <ul>
-<li><b>Prueba:</b> desde el primer uso tenés ${LIC.TRIAL_DIAS} días para usar toda la aplicación, incluidos los módulos pagos y el modo nube, sin pagar ni dar datos de pago.</li>
+<li><b>Prueba:</b> desde el primer uso tenés ${LIC.TRIAL_DIAS} días para usar toda la aplicación, incluidos los módulos pagos, sin pagar ni dar datos de pago. El modo nube no está incluido en esta prueba: si querés probarlo, podés pedir por escrito una prueba de unos días, que el desarrollador habilita a su criterio.</li>
 <li><b>Siempre gratis:</b> la agenda, los pacientes y las copias de seguridad.</li>
 <li><b>Pago único (modo local):</b> pagás una sola vez y podés usar en tu dispositivo todos los módulos pagos (historia clínica, cobros, obras sociales, facturación y agenda avanzada), incluidos los que se agreguen más adelante. No incluye el modo nube.</li>
 <li><b>Suscripción (modo nube):</b> pagás por período y podés usar el modo nube (tus datos cifrados en una base de datos, con resguardo y sincronización entre dispositivos) y todos los módulos, actuales y futuros, mientras la suscripción esté al día. Podés darla de baja cuando quieras, por el mismo medio por el que la contrataste o escribiendo a ${LEGAL.CONTACTO}, y deja de renovarse desde el período siguiente.</li>

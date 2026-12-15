@@ -17,9 +17,10 @@ Rama `prueba-y-suscripcion`. Todavía **no cobra nada**: no hay links de pago ni
 
 ## Cómo funciona
 
-1. **Prueba:** al primer uso se guarda `S.x.lic.inicio`. Durante `LIC.TRIAL_DIAS` (60) días funciona todo, también el modo nube. Quien ya usaba la app arranca la prueba el día que le llega esta versión. La primera vez se muestra una hoja con los dos planes.
+1. **Prueba:** al primer uso se guarda `S.x.lic.inicio`. Durante `LIC.TRIAL_DIAS` (60) días funcionan todos los módulos. **El modo nube no entra en la prueba.** Quien ya usaba la app arranca la prueba el día que le llega esta versión. La primera vez se muestra una hoja con los dos planes.
 2. **Pago único:** código firmado `t:'lic'`, sin vencimiento. Habilita todos los módulos pagos (y los futuros, que se marcan `tier:'paid'`). No habilita el modo nube.
-3. **Suscripción:** código firmado `t:'sus'` con `h:'AAAA-MM-DD'` (último día pagado). Habilita modo nube y todos los módulos. Renovar = otro código con fecha nueva. 7 días de gracia (`LIC.GRACIA_DIAS`).
+3. **Prueba del modo nube:** se pide desde la app (botón "Pedir una prueba del modo nube", abre un mail a `LEGAL.CONTACTO`). Abel la habilita a mano con un código `t:'nub'` y `h:'AAAA-MM-DD'` (por defecto 14 días, en `tools/codigos.html`). Solo habilita el modo nube; antes de mandarlo, revisar que el proyecto de Supabase esté activo.
+3b. **Suscripción:** código firmado `t:'sus'` con `h:'AAAA-MM-DD'` (último día pagado). Habilita modo nube y todos los módulos. Renovar = otro código con fecha nueva. 7 días de gracia (`LIC.GRACIA_DIAS`).
 4. Los códigos se generan con `tools/codigos.html` y se validan sin internet con la clave pública. Los `mod` (módulos sueltos) siguen valiendo.
 5. **Sin plan** (`LIC.AL_VENCER='lectura'`): los módulos pagos quedan en **solo lectura** (ver, imprimir, copiar, exportar; lista en `LIC.LECTURA`). La base sigue andando. El modo nube deja de sincronizar; los datos ya están en el dispositivo, y en un dispositivo vacío se puede entrar para traerlos. Nada se borra.
 6. **Dónde se explica:** Panel → Prueba, pago único y suscripción; la hoja de bienvenida; el aviso de solo lectura; y la pantalla del modo nube.

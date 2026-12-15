@@ -14,7 +14,7 @@ label{font-size:.85rem;color:#6d756f;display:block;margin-top:12px}.ok{color:#2b
 <label><input type="checkbox" id="rem" style="width:auto"> Recordarla en este navegador (solo en tu computadora personal)</label>
 <button class="sec" id="forget" type="button">Olvidar la clave guardada</button></div>
 <div class="box"><b>2. Datos del cliente</b>
-<label>Tipo de código</label><select id="tipo" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0"><option value="lic">Pago único: modo local con todos los módulos (sin vencimiento)</option><option value="sus">Suscripción: modo nube + todos los módulos (vence en una fecha)</option><option value="mod">Licencia de módulos sueltos (elegí cuáles)</option><option value="don">Aporte voluntario</option></select>
+<label>Tipo de código</label><select id="tipo" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0"><option value="lic">Pago único: modo local con todos los módulos (sin vencimiento)</option><option value="sus">Suscripción: modo nube + todos los módulos (vence en una fecha)</option><option value="nub">Prueba del modo nube (vence en una fecha, solo el modo nube)</option><option value="mod">Licencia de módulos sueltos (elegí cuáles)</option><option value="don">Aporte voluntario</option></select>
 <div id="modsw"><label>Módulos incluidos (ids separados por coma: cobros, os, hc, fac, agenda, nube)</label><input id="mods" placeholder="cobros, os"></div>
 <div id="susw"><label>Vence el (último día de la suscripción)</label><input id="h" type="date"><div style="display:flex;gap:8px"><button class="sec" type="button" id="mas1m">+1 mes desde hoy</button><button class="sec" type="button" id="mas1a">+1 año desde hoy</button></div></div>
 <label>Nombre o email del cliente</label><input id="n" placeholder="Lic. Ana Pérez">
@@ -33,22 +33,24 @@ async function load(txt,store){
 $('kf').onchange=async e=>{if(e.target.files[0])load(await e.target.files[0].text(),$('rem').checked)};
 $('forget').onclick=()=>{localStorage.removeItem('cx_priv');KEY=null;$('kst').textContent='No hay clave cargada.';$('kst').className='bad'};
 if(localStorage.getItem('cx_priv'))load(localStorage.getItem('cx_priv'));
-const tipoUI=()=>{$('modsw').style.display=$('tipo').value==='mod'?'':'none';$('susw').style.display=$('tipo').value==='sus'?'':'none';
-  if($('tipo').value==='sus'&&!$('h').value){const d=new Date();d.setMonth(d.getMonth()+1);$('h').value=d.toISOString().slice(0,10)}};
+const tipoUI=()=>{$('modsw').style.display=$('tipo').value==='mod'?'':'none';$('susw').style.display=['sus','nub'].includes($('tipo').value)?'':'none';
+  if($('tipo').value==='sus'&&!$('h').value){const d=new Date();d.setMonth(d.getMonth()+1);$('h').value=d.toISOString().slice(0,10)}
+  if($('tipo').value==='nub'){const d=new Date();d.setDate(d.getDate()+14);$('h').value=d.toISOString().slice(0,10)}};
 $('tipo').onchange=tipoUI;tipoUI();
 const desde=(m)=>{const d=new Date();d.setMonth(d.getMonth()+m);$('h').value=d.toISOString().slice(0,10)};
 $('mas1m').onclick=()=>desde(1);$('mas1a').onclick=()=>desde(12);
 $('gen').onclick=async()=>{
   if(!KEY){alert('Primero cargá la clave privada.');return}
   const n=$('n').value.trim();if(!n){alert('Poné el nombre o email.');return}
-  if($('tipo').value==='sus'&&!/^\d{4}-\d{2}-\d{2}$/.test($('h').value)){alert('Elegí la fecha de vencimiento.');return}
-  const d=new Date(),data=new TextEncoder().encode(JSON.stringify({n,d:d.toISOString().slice(0,10),t:$('tipo').value,...($('tipo').value==='mod'?{m:$('mods').value.split(',').map(x=>x.trim()).filter(Boolean)}:{}),...($('tipo').value==='sus'?{h:$('h').value}:{})}));
+  if(['sus','nub'].includes($('tipo').value)&&!/^\d{4}-\d{2}-\d{2}$/.test($('h').value)){alert('Elegí la fecha de vencimiento.');return}
+  const d=new Date(),data=new TextEncoder().encode(JSON.stringify({n,d:d.toISOString().slice(0,10),t:$('tipo').value,...($('tipo').value==='mod'?{m:$('mods').value.split(',').map(x=>x.trim()).filter(Boolean)}:{}),...(['sus','nub'].includes($('tipo').value)?{h:$('h').value}:{})}));
   const sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},KEY,data));
   $('out').value='CX1.'+b64u(data)+'.'+b64u(sig);
 };
 $('copy').onclick=async()=>{
   if(!$('out').value)return;
-  const msg=$('tipo').value==='sus'?'¡Gracias por suscribirte a Consultorio! Tu suscripción (modo nube y todos los módulos) vale hasta el '+$('h').value.split('-').reverse().join('/')+'. Para activarla entrá a Panel → Prueba, pago único y suscripción y pegá este código:\n\n'+$('out').value
+  const msg=$('tipo').value==='nub'?'¡Hola! Acá va tu prueba del modo nube de Consultorio, vale hasta el '+$('h').value.split('-').reverse().join('/')+'. Para activarla entrá a Panel → Prueba, pago único y suscripción y pegá este código. Después activá el modo online en Panel → Modo online:\n\n'+$('out').value
+    :$('tipo').value==='sus'?'¡Gracias por suscribirte a Consultorio! Tu suscripción (modo nube y todos los módulos) vale hasta el '+$('h').value.split('-').reverse().join('/')+'. Para activarla entrá a Panel → Prueba, pago único y suscripción y pegá este código:\n\n'+$('out').value
     :$('tipo').value!=='don'?($('tipo').value==='lic'?'¡Gracias por tu compra de Consultorio! Tu pago único habilita todos los módulos en modo local, también los que salgan. ':'¡Gracias por tu compra de Consultorio! ')+'Para activarla entrá a Panel → Prueba, pago único y suscripción y pegá este código:\n\n'+$('out').value:'¡Gracias por tu aporte a Consultorio! Para que la app no te lo vuelva a pedir, entrá a Panel → Apoyar Consultorio y pegá este código:\n\n'+$('out').value;
   try{await navigator.clipboard.writeText(msg);$('copy').textContent='Copiado'}catch(_){prompt('Copiá:',msg)}
 };

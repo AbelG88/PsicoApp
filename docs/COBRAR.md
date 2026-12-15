@@ -33,3 +33,7 @@ Con links de pago, la suscripción no se debita sola: cada mes (o año) el clien
 
 - **Débito automático:** crear planes de suscripción en Mercado Pago (cobran solos cada mes o año).
 - **Código automático:** una Edge Function de Supabase que reciba el aviso de pago de Mercado Pago, firme el código y lo mande por mail.
+
+## Prueba del modo nube (sin pago)
+
+Llega como mail "Quiero probar el modo nube de Consultorio". Antes de responder, revisá que el proyecto de Supabase esté activo (si está pausado, reactivalo). En `tools/codigos.html` elegí **Prueba del modo nube**, dejá la fecha (14 días) o cambiala, generá el código y mandá el mensaje que arma la página.
