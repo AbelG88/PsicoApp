@@ -445,7 +445,7 @@ function hoyView(){
     <div class="grow"><div>${esc(p.name)}</div><div class="sub${late?' warnt':''}">${(pre=>pre?pre+' · ':'')(SLOT('hoy.sub',s,p))}${statusLabel(s)}</div>${SLOT('hoy.after',s,p)}</div>
     <div class="chkw"><button class="chk${s.status==='asistio'?' on':''}" data-act="tog" data-id="${s.id}" aria-label="${s.status==='asistio'?'Vino (tocá para desmarcar)':'Marcar que vino'}">${CHECK}</button><small>${s.status==='asistio'?'Vino':'¿Vino?'}</small></div></div>`}).join('');
   return `<div class="top"><div><h1>${isToday?'Hoy':esc(capital(dayName(ui.date)))}</h1>
-  <div class="sub">${n} turno${n===1?'':'s'}${n?` · ${m?m+' por marcar':'todo marcado'}`:''}</div></div><div class="row"><button class="lnk" data-act="cal">${ui.cal==='mes'?'Ver semana':'Ver mes'}</button>${gearBtn}</div></div>
+  <div class="sub">${n} turno${n===1?'':'s'}${n?` · ${m?m+' por marcar':'todo marcado'}`:''}</div>${SLOT('hoy.top')}</div><div class="row"><button class="lnk" data-act="cal">${ui.cal==='mes'?'Ver semana':'Ver mes'}</button>${gearBtn}</div></div>
   ${pendBanner}${renBanner}${bkBanner}
   ${ui.cal==='mes'?monthGrid():weekStrip()}
   <div class="row sp" style="margin:4px 0 2px"><label class="dlabel" style="text-align:left">${esc(capital(longDate(ui.date)))} ▾<input type="date" value="${ui.date}" data-chg="goto"></label><span>${isToday?'':'<button class="lnk" data-act="day" data-n="0">Hoy</button>'}</span></div>

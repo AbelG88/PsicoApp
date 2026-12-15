@@ -105,6 +105,20 @@ const LIC={
       ?`<p class="mut">Después del pago te mando un código al mail de tu cuenta de Mercado Pago, para pegar acá abajo. Si no te llega en 24 horas, escribime a <b>${esc(LEGAL.CONTACTO)}</b>.</p>`
       :`<p class="mut">Para comprar o suscribirte escribí a <b>${esc(LEGAL.CONTACTO)}</b> y te mandamos el código.</p>`;
   },
+  /* qué producto tiene: demo (con días), pago único o suscripción */
+  producto(){
+    const n=LIC.planNube(),p=LIC.plan();
+    if(n==='suscripcion')return {t:'suscripcion',txt:`Suscripción · hasta el ${LIC.fecha(LIC.ents.hasta)}`};
+    if(n==='gracia')return {t:'gracia',txt:`Suscripción vencida · ${LIC.diasGracia()} días para renovar`};
+    if(p==='unico')return {t:'unico',txt:'Pago único · modo local'};
+    if(p==='prueba')return {t:'demo',txt:`Demo · quedan ${LIC.diasPrueba()} días`};
+    return {t:'vencida',txt:'Demo terminada · solo lectura'};
+  },
+  chip(){
+    if(!LIC.paid().length)return '';
+    const x=LIC.producto(),cls=x.t==='vencida'||x.t==='gracia'?' style="background:#fde8e8;color:#9b1c1c"':'';
+    return `<button class="pill on" data-act="x:go" data-p="lic:home"${cls}>${esc(x.txt)}</button>`;
+  },
   /* aviso en la pantalla del modo nube */
   avisoNube(){
     const n=LIC.planNube();
@@ -133,11 +147,12 @@ CX.puede=name=>LIC.permite(name,true);
 
 CX.def('lic',{
   name:'Suscripción',core:true,
+  slots:{'hoy.top':()=>LIC.chip()},
   panel:[{sec:'pie',head:'El proyecto',title:'Prueba, pago único y suscripción',p:'lic:home',sub:()=>LIC.paid().length?LIC.resumen():'Hoy todos los módulos son gratuitos'}],
   pages:{
     home:{view(){
       const p=LIC.paid();
-      return CX.head('Prueba, pago único y suscripción')+`<div class="banner">${LIC.resumen()}</div>`+LIC.planes()+
+      return CX.head('Prueba, pago único y suscripción')+`<div class="banner"><b>Tu producto: ${esc(LIC.producto().txt)}</b><br>${LIC.resumen()}</div>`+LIC.planes()+
       `<h3 class="sec">Tus módulos</h3>`+(
         p.length
           ?p.map(m=>CX.item('x:noop',{},esc(m.name),LIC.etiqueta(m.id))).join('')
@@ -147,7 +162,7 @@ CX.def('lic',{
   },
   sheets:{
     bienvenida(){
-      return `<h1 class="sm">Tenés ${LIC.TRIAL_DIAS} días para probar todo</h1>
+      return `<h1 class="sm">${LIC.producto().t==='demo'?`Demo: tenés ${LIC.diasPrueba()} días para probar todo`:esc(LIC.producto().txt)}</h1>
       <p class="sub">Durante la prueba gratis podés usar todos los módulos y el modo nube. Después elegís cómo seguir:</p>
       ${LIC.planes()}<button style="width:100%;margin-top:10px" data-act="x:close">Entendido</button>`;
     },
