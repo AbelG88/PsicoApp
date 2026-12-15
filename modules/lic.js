@@ -1,6 +1,7 @@
 'use strict';
 /* Prueba gratis, pago único y suscripción (PROTOTIPO, rama prueba-y-suscripcion).
-   - Siempre gratis: agenda, pacientes, historia clínica y copias de seguridad (pendiente de confirmar).
+   - Siempre gratis: agenda, pacientes y copias de seguridad. La historia clínica es paga: sin plan queda en
+     solo lectura (se ve, se imprime y se entrega la copia al paciente, pero no se suman notas).
    - PRUEBA: LIC.TRIAL_DIAS (60) días desde el primer uso (S.x.lic.inicio) con TODO, incluido el modo nube.
    - PAGO ÚNICO (modo local): código firmado t:'lic' sin vencimiento. Habilita todos los módulos pagos,
      actuales y futuros, en el dispositivo. No incluye el modo nube.
@@ -30,7 +31,7 @@ const LIC={
     os:['openfin','finback','csv','planilla','copyrec'],
     fac:['ver','copy','recprint','gmes','ryear','csv','gastos'],
     agenda:[],
-    hc:['pac','abrir','docs','exp','const'],
+    hc:['pac','abrir','docs','exp','const','cons'],
     nube:['login','oauth','otp','salir','borrar','usarnube']
   },
   ents:{all:false,mods:new Set(),hasta:''},
@@ -85,12 +86,12 @@ const LIC={
     const btn=(link,precio,txt)=>link?`<a class="btn" target="_blank" rel="noopener" href="${link}">${txt}${precio?' · '+esc(precio):''}</a>`:(precio?`<p class="med">${esc(precio)}</p>`:'');
     const unico=LIC.ents.all,sus=LIC.susAlDia();
     return `<div class="box"><div class="med">💻 Pago único · Modo local${unico?' <span class="ok">(activo)</span>':''}</div>
-      <p class="mut">Pagás una sola vez y usás Consultorio en este dispositivo con <b>todos los módulos</b>: cobros, obras sociales, facturación y agenda avanzada, y <b>también los módulos nuevos que salgan</b>. Tus datos quedan solo en tu dispositivo, cifrados, con copias de seguridad. <b>No incluye el modo nube.</b></p>
+      <p class="mut">Pagás una sola vez y usás Consultorio en este dispositivo con <b>todos los módulos</b>: historia clínica, cobros, obras sociales, facturación y agenda avanzada, y <b>también los módulos nuevos que salgan</b>. Tus datos quedan solo en tu dispositivo, cifrados, con copias de seguridad. <b>No incluye el modo nube.</b></p>
       ${unico?'':btn(LIC.LINK_UNICO,LIC.PRECIO_UNICO,'Comprar')}</div>
       <div class="box"><div class="med">☁️ Suscripción · Modo nube${sus?' <span class="ok">(activa)</span>':''}</div>
       <p class="mut">Pagás por período. Incluye <b>todos los módulos, actuales y nuevos</b>, y además el <b>modo nube</b>: tus datos cifrados en una base de datos, con resguardo y sincronización entre tu celular, tablet y computadora. Funciona mientras la suscripción esté al día.</p>
       ${sus?'':btn(LIC.LINK_SUS,LIC.PRECIO_SUS,'Suscribirme')}</div>
-      <p class="mut">Siempre gratis: agenda, pacientes, historia clínica y copias de seguridad. Durante los ${LIC.TRIAL_DIAS} días de prueba podés usar todo, incluido el modo nube.</p>`;
+      <p class="mut">Siempre gratis: agenda, pacientes y copias de seguridad. Sin plan, la historia clínica queda en solo lectura: la seguís viendo, imprimiendo y entregando al paciente, pero no podés sumar notas. Durante los ${LIC.TRIAL_DIAS} días de prueba podés usar todo, incluido el modo nube.</p>`;
   },
   etiqueta(id){
     const e=LIC.estado(id);

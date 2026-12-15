@@ -12,7 +12,7 @@ const LEGAL={
 <h2>2. Quién la ofrece</h2>
 <p>La desarrolla y ofrece Abel García, a título personal, desde Argentina ("el desarrollador"). Contacto: ${LEGAL.CONTACTO}.</p>
 <h2>3. Licencia de uso</h2>
-<p>Podés usar la aplicación para tu práctica profesional. El código y el diseño son del desarrollador; no podés revenderla ni presentarla como propia. La agenda, los pacientes y la historia clínica son gratuitos; los módulos pagos y el modo nube se usan con una prueba gratis y después con un pago único o una suscripción (punto 8).</p>
+<p>Podés usar la aplicación para tu práctica profesional. El código y el diseño son del desarrollador; no podés revenderla ni presentarla como propia. La agenda y los pacientes son gratuitos; la historia clínica, los demás módulos pagos y el modo nube se usan con una prueba gratis y después con un pago único o una suscripción (punto 8).</p>
 <h2>4. Tu responsabilidad profesional</h2>
 <ul>
 <li>Sos la única persona responsable de los registros que cargás, de su exactitud y de tu ejercicio profesional, que se rige por las leyes de tu profesión y las normas de tu colegio o consejo.</li>
@@ -32,12 +32,12 @@ const LEGAL={
 <h2>8. Prueba gratis, pago único y suscripción</h2>
 <ul>
 <li><b>Prueba:</b> desde el primer uso tenés ${LIC.TRIAL_DIAS} días para usar toda la aplicación, incluidos los módulos pagos y el modo nube, sin pagar ni dar datos de pago.</li>
-<li><b>Siempre gratis:</b> la agenda, los pacientes, la historia clínica y las copias de seguridad.</li>
-<li><b>Pago único (modo local):</b> pagás una sola vez y podés usar en tu dispositivo todos los módulos pagos, incluidos los que se agreguen más adelante. No incluye el modo nube.</li>
+<li><b>Siempre gratis:</b> la agenda, los pacientes y las copias de seguridad.</li>
+<li><b>Pago único (modo local):</b> pagás una sola vez y podés usar en tu dispositivo todos los módulos pagos (historia clínica, cobros, obras sociales, facturación y agenda avanzada), incluidos los que se agreguen más adelante. No incluye el modo nube.</li>
 <li><b>Suscripción (modo nube):</b> pagás por período y podés usar el modo nube (tus datos cifrados en una base de datos, con resguardo y sincronización entre dispositivos) y todos los módulos, actuales y futuros, mientras la suscripción esté al día. Podés darla de baja cuando quieras, por el mismo medio por el que la contrataste o escribiendo a ${LEGAL.CONTACTO}, y deja de renovarse desde el período siguiente.</li>
 <li><b>Precios y forma de pago:</b> se informan antes de contratar. Al pagar recibís un código que activa el plan; el de la suscripción indica hasta qué fecha vale.</li>
 <li><b>Arrepentimiento:</b> podés revocar la compra o la suscripción dentro de los 10 días corridos desde que la hiciste, sin costo ni explicación (Ley 24.240, art. 34).</li>
-<li><b>Si la prueba o la suscripción terminan, tus datos no se borran ni se bloquean.</b> Siguen en tu dispositivo y los podés ver, imprimir y exportar en la copia de seguridad. Lo que se pausa es la carga de datos nuevos en los módulos pagos y la sincronización del modo nube. Después del vencimiento de la suscripción hay ${LIC.GRACIA_DIAS} días de gracia con todo funcionando.</li>
+<li><b>Si la prueba o la suscripción terminan, tus datos no se borran ni se bloquean.</b> Siguen en tu dispositivo y los podés ver, imprimir y exportar en la copia de seguridad. Lo que se pausa es la carga de datos nuevos en los módulos pagos y la sincronización del modo nube. En la historia clínica podés seguir viendo, imprimiendo y entregando la copia al paciente, pero no sumar notas: si tenés que seguir registrando atenciones, necesitás un plan activo o llevarla por otro medio, porque la obligación legal de llevarla es tuya. Después del vencimiento de la suscripción hay ${LIC.GRACIA_DIAS} días de gracia con todo funcionando.</li>
 <li>Los aportes voluntarios siguen siendo posibles y no reemplazan al pago único ni a la suscripción.</li>
 </ul>
 <h2>9. Sin garantías</h2>

@@ -6,13 +6,14 @@ Rama `prueba-y-suscripcion`. Todavía **no cobra nada**: no hay links de pago ni
 
 | | Gratis siempre | Prueba (60 días) | Pago único · Modo local | Suscripción · Modo nube |
 |---|---|---|---|---|
-| Agenda, pacientes, historia clínica, copias | ✓ | ✓ | ✓ | ✓ |
+| Agenda, pacientes, copias | ✓ | ✓ | ✓ | ✓ |
+| Historia clínica (sin plan: solo lectura, se ve, imprime y entrega al paciente) | | ✓ | ✓ | ✓ |
 | Cobros, obras sociales, facturación, agenda avanzada | | ✓ | ✓ | ✓ |
 | Módulos nuevos que salgan | | ✓ | ✓ | ✓ |
 | Modo nube: base de datos con resguardo y sincronización | | ✓ | | ✓ |
 | Vence | | a los 60 días | nunca | al fin de cada período (+7 días de gracia) |
 
-"Gratis siempre" está pendiente de confirmar. Para cambiar qué es pago alcanza con poner o sacar `tier:'paid'` en el `CX.def` del módulo.
+"Gratis siempre" lo confirmó Abel el 15/12: agenda, pacientes y copias. Para cambiar qué es pago alcanza con poner o sacar `tier:'paid'` en el `CX.def` del módulo.
 
 ## Cómo funciona
 
@@ -32,10 +33,9 @@ Rama `prueba-y-suscripcion`. Todavía **no cobra nada**: no hay links de pago ni
 
 ## Decisiones pendientes
 
-1. Qué queda gratis al terminar la prueba.
-2. Precios del pago único y de la suscripción, y período.
-3. Medio de pago.
+1. Precios del pago único y de la suscripción, y período.
+2. Medio de pago.
 
 ## Pruebas hechas
 
-jsdom, 39 controles: prueba de 60 días, hoja con los dos planes, solo lectura al vencer, base e historia clínica siguen, turno nuevo se guarda, pago único habilita módulos y no la nube, suscripción habilita las dos cosas, gracia, código vencido rechazado, términos nuevos pedidos. Modo nube real (Supabase) y `tests/` (Chrome) sin correr.
+jsdom, 41 controles: prueba de 60 días, hoja con los dos planes, solo lectura al vencer, la base sigue, historia clínica en solo lectura (ver y exportar sí, notas no), turno nuevo se guarda, pago único habilita módulos y no la nube, suscripción habilita las dos cosas, gracia, código vencido rechazado, términos nuevos pedidos. Modo nube real (Supabase) y `tests/` (Chrome) sin correr.

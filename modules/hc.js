@@ -108,6 +108,7 @@ Lugar y fecha: ______________________`}
 };
 
 CX.def('hc',{
+  tier:'paid',
   name:'Historia clínica',desc:'Notas rápidas por turno, ficha del paciente, consentimientos y copia para el paciente',
   panel:[{sec:'fun',title:'Historia clínica: secciones y frases',p:'hc:cfg',sub:()=>esc(HC.secs().join(' · '))}],
   boot(){document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('textarea[data-hcsec]'))HC.focus=e.target})},
