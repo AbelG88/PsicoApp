@@ -2,7 +2,7 @@
 /* Legales y privacidad: aceptación de términos, textos, aviso para pacientes,
    guía de cumplimiento y herramientas para los derechos del paciente. */
 const LEGAL={
-  V:'1.0',FECHA:'13 de noviembre de 2026',
+  V:'1.1',FECHA:'15 de diciembre de 2026',
   CONTACTO:'abel.edgardo.garcia.88@gmail.com',
   docs:{
     terms:{n:'Términos y condiciones',t:()=>`
@@ -18,11 +18,13 @@ const LEGAL={
 <li>Sos la única persona responsable de los registros que cargás, de su exactitud y de tu ejercicio profesional, que se rige por las leyes de tu profesión y las normas de tu colegio o consejo.</li>
 <li>Sos <b>responsable de la base de datos</b> de tus pacientes según la Ley 25.326: te corresponde informarles cómo tratás sus datos, obtener los consentimientos necesarios, guardar el secreto profesional y cumplir las obligaciones que esa ley fija para quienes tienen bases de datos personales.</li>
 <li>La historia clínica es obligatoria y debe conservarse al menos 10 años (Ley 26.529). La aplicación te ayuda a llevarla, pero cumplir esa obligación depende de vos: hacé copias de seguridad y guardalas en un lugar seguro.</li>
-<li>La aplicación identifica las notas con tu clave y una huella de control, que es una firma electrónica. No es una firma digital con certificado en los términos de la Ley 25.506. Si necesitás ese nivel de respaldo, imprimí y firmá la historia clínica o firmá el PDF con tu firma digital.</li>
+<li>La aplicación identifica las notas con tu nombre y una huella de control, que es una firma electrónica. No es una firma digital con certificado en los términos de la Ley 25.506. Si necesitás ese nivel de respaldo, imprimí y firmá la historia clínica o firmá el PDF con tu firma digital.</li>
 <li>La aplicación no emite recetas ni órdenes médicas.</li>
 </ul>
-<h2>5. Tu clave y tus copias</h2>
-<p>Podés usar la aplicación con una clave o sin ella. Con clave, tus datos se cifran con una clave que solo vos conocés y <b>si la olvidás, nadie puede recuperar los datos</b>: ni el desarrollador ni ningún servicio técnico. Sin clave, los datos se cifran con una llave guardada en el navegador de tu dispositivo: quien use tu dispositivo desbloqueado puede abrir la aplicación, y si se borran los datos del navegador se pierden. En ambos casos sos responsable de hacer copias de seguridad periódicas y de proteger tu dispositivo con bloqueo de pantalla.</p>
+<h2>5. Tu clave de cifrado y tus copias</h2>
+<p>Para entrar a la aplicación no se pide clave. Los datos de tu dispositivo se cifran con una llave guardada en su navegador: quien use tu dispositivo desbloqueado puede abrir la aplicación, por eso tenés que protegerlo con bloqueo de pantalla.</p>
+<p>Al empezar elegís una <b>clave de cifrado</b>. Con ella se cifran tus copias de seguridad y los datos del modo online. Solo vos la conocés: <b>si la olvidás, nadie puede abrir esas copias</b>, ni el desarrollador ni ningún servicio técnico.</p>
+<p>Si se borran los datos del navegador o perdés el dispositivo, <b>sin una copia de seguridad se pierde todo</b>. Sos responsable de hacer copias periódicas y guardarlas fuera del dispositivo; la aplicación te lo recuerda.</p>
 <h2>6. Modo sin conexión y modo online</h2>
 <p>En el modo sin conexión todo queda en tu dispositivo. En el modo online, una copia cifrada se guarda en un servidor para que la uses en varios dispositivos; se cifra en tu dispositivo antes de salir, y el desarrollador no puede leerla. El modo online puede interrumpirse por mantenimiento o por causas ajenas; por eso las copias de seguridad siguen siendo necesarias.</p>
 <h2>7. Facturación</h2>
@@ -48,14 +50,14 @@ const LEGAL={
 <p>Datos del profesional (nombre, matrícula, CUIT, alias), de sus pacientes (nombre, teléfono, documento, obra social, turnos, pagos), historia clínica (ficha, notas y consentimientos), comprobantes y gastos.</p>
 <h2>3. Modo sin conexión</h2>
 <ul>
-<li>Todo se guarda <b>solo en tu dispositivo</b>, cifrado con AES-256-GCM. Si usás clave, se deriva de tu contraseña (PBKDF2) y solo existe en memoria mientras la aplicación está abierta. Si elegís no usar clave, el cifrado usa una llave que queda guardada en el navegador de tu dispositivo.</li>
+<li>Todo se guarda <b>solo en tu dispositivo</b>, cifrado con AES-256-GCM con una llave que queda guardada en el navegador de tu dispositivo. Por eso la aplicación abre sin pedir clave.</li>
+<li>Las copias de seguridad se cifran con tu clave de cifrado, de la que se deriva la llave (PBKDF2). La clave no se guarda en ningún lado.</li>
 <li>El desarrollador no recibe, no ve y no puede recuperar esos datos ni tu clave.</li>
-<li>La aplicación se bloquea sola al pasar a segundo plano.</li>
 </ul>
 <h2>4. Modo online</h2>
 <ul>
 <li>Para identificarte se usa tu cuenta de Google, de Facebook o tu email. De esa cuenta se guarda el <b>email, un identificador y las fechas de acceso</b>.</li>
-<li>Tus datos se cifran <b>en tu dispositivo</b>, con tu clave, antes de enviarse. En el servidor solo hay bloques cifrados: ni el desarrollador ni el proveedor pueden leerlos.</li>
+<li>Tus datos se cifran <b>en tu dispositivo</b>, con tu clave de cifrado, antes de enviarse. En el servidor solo hay bloques cifrados: ni el desarrollador ni el proveedor pueden leerlos.</li>
 <li>El servidor es de Supabase y está ubicado en San Pablo, Brasil. Guardar datos fuera de Argentina es una transferencia internacional; viajan y se almacenan cifrados de extremo a extremo.</li>
 <li>Podés borrar tu cuenta y todos los datos del servidor desde Panel → Modo online. El borrado es inmediato y definitivo.</li>
 </ul>
@@ -94,7 +96,7 @@ const LEGAL={
 </ul>
 <h2>Seguridad práctica</h2>
 <ul>
-<li>Usá una clave larga (una frase) y no la compartas.</li>
+<li>Usá una clave de cifrado larga (una frase), anotala en un lugar seguro y no la compartas.</li>
 <li>Activá el bloqueo de pantalla del teléfono.</li>
 <li>Hacé una copia de seguridad por semana y guardala fuera del teléfono.</li>
 <li>Los archivos de Excel y los PDF salen sin cifrar: borralos después de usarlos.</li>
@@ -192,7 +194,8 @@ CX.gates.legal=function(){
   return `<div class="gate"><h1 class="sm">Antes de seguir</h1>
   <p class="sub">${S.x.legal?'Actualizamos los términos de uso.':'Consultorio maneja datos sensibles de tus pacientes. Necesitamos que conozcas las reglas.'}</p>
   <div class="box"><p style="margin:.2em 0"><b>En pocas palabras:</b></p><ul style="padding-left:18px;margin:.4em 0">
-  <li>Tus datos se guardan cifrados en tu dispositivo. Si elegís usar clave y la olvidás, nadie puede recuperarlos; sin clave, dependen de este dispositivo: hacé copias de seguridad.</li>
+  <li>Tus datos se guardan cifrados en tu dispositivo y la app abre sin clave. Tus copias se cifran con tu clave de cifrado: si la olvidás, nadie puede abrirlas.</li>
+  <li>Si se borran los datos del navegador o perdés el dispositivo, sin una copia de seguridad se pierde todo.</li>
   <li>Sos responsable de los datos de tus pacientes y de hacer copias de seguridad.</li>
   <li>La app es una herramienta de gestión: no reemplaza tu criterio profesional ni a tu contador/a.</li></ul></div>
   ${CX.item('x:legal:doc',{k:'terms'},'Términos y condiciones','Leer completo')}

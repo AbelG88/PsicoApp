@@ -50,7 +50,7 @@ Siempre disponible, gratis y nunca se bloquea. Está en `index.html`.
 **Otros comportamientos de la base**
 - **Teléfonos**: acepta formatos argentinos variados (con 0, 15, +54, 9) y arma el link de WhatsApp. Si es un celular sin código de área, avisa que no puede armarlo.
 - **Montos frecuentes**: los importes que usás se aprenden solos y aparecen como botones.
-- **Clave opcional**: la app abre sin clave por defecto (cifrada con una llave del dispositivo) y se puede proteger con clave desde Ajustes. Con clave se bloquea tras 10 minutos fuera de la app.
+- **Sin clave para entrar**: la app abre directo (datos cifrados con una llave del dispositivo). La **clave de cifrado** se elige al empezar y cifra las copias y el modo online; no se recupera si se olvida.
 - **Recordatorio de copia de seguridad**: desde el primer paciente.
 - Vocabulario: "sesión" o "consulta" según la profesión.
 

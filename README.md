@@ -75,7 +75,6 @@ Antes de usarlo con una obra social conviene confirmar sus fechas y formatos en 
 
 - Los datos se guardan **solo en el teléfono**, cifrados (AES-GCM) con una llave del dispositivo. Las copias y el modo online se cifran con la clave de cifrado (PBKDF2). No hay servidor ni base de datos.
 - Este repositorio contiene únicamente el código. Nunca hay datos de pacientes acá.
-- La app se bloquea sola si se sale a otra aplicación más de 30 segundos. Un salto corto (por ejemplo, a WhatsApp) no la bloquea.
 - El teléfono se normaliza para el link de WhatsApp: acepta `11 2345 6789`, `011 15 2345 6789`, `+54 9 11 2345 6789` y similares (Argentina). Un celular sin código de área no genera link. Números de otros países se usan tal cual, con código de país.
 - **No hay recuperación de la clave de cifrado.** Si se olvida, las copias hechas con ella no se pueden abrir.
 - **Si se borran los datos del navegador o se pierde el celular, se pierde todo.** Descargar una copia de seguridad seguido (Ajustes → Descargar copia) y guardarla en Drive o enviarla por mail. El archivo está cifrado con la clave que tenía al momento de descargarlo.
