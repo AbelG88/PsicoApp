@@ -43,6 +43,7 @@ label{display:block;font-size:.82rem;color:var(--mut);margin:12px 0 5px}
 .err{color:var(--bad);min-height:1.2em;font-size:.9rem}
 .chk{width:42px;height:42px;border-radius:50%;padding:0;background:none;border:1.5px solid var(--line);color:transparent;display:flex;align-items:center;justify-content:center;flex:none}
 .chk.on{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.chkw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}.chkw small{font-size:.7rem;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .chips label{margin:0;font-size:.95rem;color:var(--pri)}
 .chips input{position:absolute;opacity:0;pointer-events:none;width:0}
@@ -190,7 +191,8 @@ let S=null,KEY=null,SALT=null;
 const blank=()=>({patients:[],sessions:[],payments:[],fin:[],settings:{name:'',chargeLate:true,chargeAbsent:true,lastBackup:'',montos:[],montosInit:false,lastMethod:'',matricula:'',cuit:'',alias:''}});
 const freshUi=()=>({locked:true,tab:'hoy',prev:'hoy',date:today(),pid:null,fid:null,month:today().slice(0,7),modal:null,err:'',q:'',arch:false,cal:'sem',rep:null});
 let ui=freshUi();
-const STATUS={prog:'Programado',asistio:'Asistió',cancelo:'Canceló',cancelo_tarde:'Canceló tarde',falto:'Faltó'};
+const STATUS={prog:'Programado',asistio:'Asistió',cancelo:'Canceló con aviso',cancelo_tarde:'Canceló tarde',falto:'Faltó sin avisar'};
+const CANCEL=['cancelo','cancelo_tarde','falto'];
 const OSLAB={pend:'Sin presentar',pres:'Presentada',cobr:'Cobrada por la obra social',deb:'Débito'};
 
 async function save(){
@@ -244,7 +246,9 @@ async function portableCore(){
 }
 
 /* ---------- lógica ---------- */
-const charged=s=>s.status==='asistio'||(s.status==='cancelo_tarde'&&S.settings.chargeLate)||(s.status==='falto'&&S.settings.chargeAbsent);
+/* lo que dicen los Ajustes para cada tipo de cancelación; cada turno cancelado puede tener su propia decisión (s.cobrar) */
+const chargeDefault=st=>st==='cancelo_tarde'?!!S.settings.chargeLate:st==='falto'?!!S.settings.chargeAbsent:false;
+const charged=s=>s.status==='asistio'||(CANCEL.includes(s.status)&&(typeof s.cobrar==='boolean'?s.cobrar:chargeDefault(s.status)));
 const pat=id=>S.patients.find(p=>p.id===id);
 const fin=id=>S.fin.find(f=>f.id===id);
 const finName=p=>{const f=p&&p.fid&&fin(p.fid);return f?f.name:'Particular'};
@@ -280,12 +284,19 @@ function backupDue(){
 }
 const monthCount=(pid,ym)=>S.sessions.filter(s=>s.pid===pid&&s.status==='asistio'&&s.date.startsWith(ym)).length;
 /* aclaración corta en cada estado: si el turno se cobra o no, según los ajustes */
-const STHINT=k=>{const st=S.settings,sm=t=>`<small style="display:block;font-weight:400;opacity:.75">${t}</small>`;
-  if(k==='cancelo')return sm('avisó a tiempo');
-  if(k==='cancelo_tarde')return sm('avisó tarde'+(CX.on&&CX.on('cobros')?(st.chargeLate?' · se cobra':' · no se cobra'):''));
-  if(k==='falto')return sm('no avisó'+(CX.on&&CX.on('cobros')?(st.chargeAbsent?' · se cobra':' · no se cobra'):''));
-  return ''};
-const statusLabel=s=>s.status==='prog'&&s.date<today()?'Sin cerrar':STATUS[s.status];
+const STHINT=k=>{const sm=t=>`<small style="display:block;font-weight:400;opacity:.75">${t}</small>`;
+  if(k==='prog')return sm('todavía no pasó');
+  if(k==='asistio')return sm('vino a la sesión');
+  return '';};
+/* en un turno cancelado: ¿se cobra o no? (solo con el módulo de cobros) */
+const cobrarBox=e=>{
+  if(!(CX.on&&CX.on('cobros')))return '';
+  const st=e?e.status:'prog',val=e&&typeof e.cobrar==='boolean'?e.cobrar:chargeDefault(st);
+  return `<div class="cxcob"${CANCEL.includes(st)?'':' hidden'}><label>¿Se cobra este turno cancelado?</label>
+  <div class="chips"><label><input type="radio" name="cobrar" value="si"${val?' checked':''}><span>Sí, se cobra</span></label><label><input type="radio" name="cobrar" value="no"${val?'':' checked'}><span>No se cobra</span></label></div>
+  <p class="mut" style="margin:4px 0 0">Viene marcado según tus Ajustes; cambialo si en este caso corresponde otra cosa.</p></div>`;
+};
+const statusLabel=s=>s.status==='prog'&&s.date<today()?'Sin cerrar':STATUS[s.status]+(CANCEL.includes(s.status)&&CX.on&&CX.on('cobros')?(charged(s)?' · se cobra':' · no se cobra'):'');
 /* montos frecuentes: se aprenden solos y se ofrecen como botones */
 const topMontos=(n=6)=>[...(S.settings.montos||[])].sort((a,b)=>b.n-a.n).slice(0,n).map(x=>x.v).sort((a,b)=>a-b);
 function learn(...vals){
@@ -432,12 +443,13 @@ function hoyView(){
     const late=s.status==='prog'&&s.date<today();
     return `<div class="item" data-act="opensess" data-id="${s.id}"><div class="time">${esc(s.time)}</div>
     <div class="grow"><div>${esc(p.name)}</div><div class="sub${late?' warnt':''}">${(pre=>pre?pre+' · ':'')(SLOT('hoy.sub',s,p))}${statusLabel(s)}</div>${SLOT('hoy.after',s,p)}</div>
-    <button class="chk${s.status==='asistio'?' on':''}" data-act="tog" data-id="${s.id}" aria-label="Marcar asistió">${CHECK}</button></div>`}).join('');
+    <div class="chkw"><button class="chk${s.status==='asistio'?' on':''}" data-act="tog" data-id="${s.id}" aria-label="${s.status==='asistio'?'Vino (tocá para desmarcar)':'Marcar que vino'}">${CHECK}</button><small>${s.status==='asistio'?'Vino':'¿Vino?'}</small></div></div>`}).join('');
   return `<div class="top"><div><h1>${isToday?'Hoy':esc(capital(dayName(ui.date)))}</h1>
   <div class="sub">${n} turno${n===1?'':'s'}${n?` · ${m?m+' por marcar':'todo marcado'}`:''}</div></div><div class="row"><button class="lnk" data-act="cal">${ui.cal==='mes'?'Ver semana':'Ver mes'}</button>${gearBtn}</div></div>
   ${pendBanner}${renBanner}${bkBanner}
   ${ui.cal==='mes'?monthGrid():weekStrip()}
   <div class="row sp" style="margin:4px 0 2px"><label class="dlabel" style="text-align:left">${esc(capital(longDate(ui.date)))} ▾<input type="date" value="${ui.date}" data-chg="goto"></label><span>${isToday?'':'<button class="lnk" data-act="day" data-n="0">Hoy</button>'}</span></div>
+  ${rows&&S.sessions.filter(x=>x.status==='asistio').length<15?`<p class="mut" style="margin:2px 0 6px;font-size:.85rem">Tocá el círculo cuando el paciente vino a la sesión. Eso no marca el pago${CX.on&&CX.on('cobros')?': lo cobrado y lo que se debe se ve en Plata':''}. Para una cancelación, tocá el turno.</p>`:''}
   <div>${rows||`<div class="empty">${isToday?'No hay turnos para hoy.':'Sin turnos este día.'}${S.patients.length?'':'<div style="margin-top:12px">Para empezar, cargá tu primer paciente.<br><button class="sm" style="margin-top:8px" data-act="newpat">Cargar paciente</button></div>'}</div>`}</div>
   <button class="fab" data-act="newses" aria-label="Nuevo turno">+</button>`;
 }
@@ -514,7 +526,7 @@ function modalView(){
     if(e&&p){
       const msg=`Hola ${first(p)}, te recuerdo tu sesión del ${longDate(e.date)} a las ${e.time}. ¡Gracias!${sign()}`;
       inner=`<h1 class="sm">${esc(p.name)}</h1><div class="sub">${esc(longDate(e.date))}</div>
-      <form data-form="ses" data-id="${e.id}"><div class="chips">${Object.entries(STATUS).map(([k,v])=>`<label><input type="radio" name="status" value="${k}"${e.status===k?' checked':''}><span>${v}${STHINT(k)}</span></label>`).join('')}</div>
+      <form data-form="ses" data-id="${e.id}"><label>¿Qué pasó con este turno?</label><div class="chips">${Object.entries(STATUS).map(([k,v])=>`<label><input type="radio" name="status" value="${k}"${e.status===k?' checked':''}><span>${v}${STHINT(k)}</span></label>`).join('')}</div>${cobrarBox(e)}
       <div class="grid2"><div><label>Fecha</label><input type="date" name="date" value="${e.date}" required></div><div><label>Hora</label>${timeSelect('time',e.time)}</div></div>
       ${valores}${auth}${btns()}</form>
       ${S.sessions.some(x=>x.pid===e.pid&&x.date===addDays(e.date,e.step||7))?'':`<div style="margin:8px 0"><button class="sec sm" data-act="again" data-id="${e.id}">Agendar de nuevo ${(e.step||7)===7?'la semana que viene':'en '+(e.step||7)+' días'}</button></div>`}
@@ -629,6 +641,11 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.name==='status'&&t.form&&t.form.dataset.form==='ses'){
+    const box=t.form.querySelector('.cxcob');
+    if(box){box.hidden=!CANCEL.includes(t.value);const r=t.form.querySelector(`input[name=cobrar][value=${chargeDefault(t.value)?'si':'no'}]`);if(r)r.checked=true}
+    return;
+  }
   if(t.id==='imp'&&t.files[0]){
     try{
       const txt=await t.files[0].text();const o=JSON.parse(txt);
@@ -665,6 +682,7 @@ document.addEventListener('submit',async e=>{
       if(e2){
         const old={date:e2.date,time:e2.time,fee:e2.fee,os:+e2.osAmt||0};
         Object.assign(e2,{status:v.status||e2.status,date:v.date,time:v.time,...('fee' in v?{fee:+v.fee||0}:{})});
+        if(CANCEL.includes(e2.status)&&(v.cobrar==='si'||v.cobrar==='no'))e2.cobrar=v.cobrar==='si';else if(!CANCEL.includes(e2.status))delete e2.cobrar;
         if(e2.fid){if('osAmt' in v)e2.osAmt=+v.osAmt||0;if('auth' in v)e2.auth=(v.auth||'').trim()}
         learn(v.fee,v.osAmt);ui.date=v.date;
         const delta=daysBetween(old.date,e2.date),os=+e2.osAmt||0;

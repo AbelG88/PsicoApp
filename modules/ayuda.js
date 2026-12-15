@@ -39,7 +39,8 @@ const AY={
       <h3 class="sec">Marcar cómo salió</h3>
       <ul class="ayl">
         <li>Tocá el <b>círculo ✓</b> del turno para marcarlo como <b>Asistió</b>. Tocalo de nuevo para deshacerlo.</li>
-        <li>Para <b>Canceló</b>, <b>Canceló tarde</b> o <b>Faltó</b>, tocá el turno y cambiá el estado.</li>
+        <li>El círculo de cada turno marca que el paciente <b>vino</b>; no marca el pago (eso se ve en Plata).</li>
+        <li>Para <b>Canceló con aviso</b>, <b>Canceló tarde</b> o <b>Faltó sin avisar</b>, tocá el turno y cambiá el estado. Ahí mismo elegís si ese turno <b>se cobra o no</b>; viene marcado según tus Ajustes.</li>
         <li>Un turno pasado que sigue en "Programado" se ve como <b>Sin cerrar</b>: es un recordatorio de que falta marcarlo.</li>
       </ul>
       <h3 class="sec">Cambios en una serie</h3>

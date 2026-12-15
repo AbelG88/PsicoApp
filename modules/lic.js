@@ -34,7 +34,7 @@ const LIC={
     os:['openfin','finback','csv','planilla','copyrec'],
     fac:['ver','copy','recprint','gmes','ryear','csv','gastos'],
     agenda:[],
-    hc:['pac','abrir','docs','exp','const','cons'],
+    hc:['pac','abrir','docs','exp','const','cons','ficha'],
     nube:['login','oauth','otp','salir','borrar','usarnube']
   },
   ents:{all:false,mods:new Set(),hasta:''},

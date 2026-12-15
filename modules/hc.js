@@ -47,7 +47,40 @@ const HC={
   },
   ficha:async pid=>(await CX.vault.get('ficha-'+pid))||{f:{},hist:[]},
   age(b){if(!b)return '';const d=new Date(b+'T12:00'),t=new Date();let a=t.getFullYear()-d.getFullYear();if(t<new Date(t.getFullYear(),d.getMonth(),d.getDate()))a--;return a>=0&&a<130?a+' años':''},
-  FIELDS:[['nac','Fecha de nacimiento','date'],['dni','DNI','text'],['dom','Domicilio','text'],['ocu','Ocupación / escolaridad','text'],['emer','Contacto de emergencia','text'],['resp','Responsable o acompañante (menores)','text'],['deriv','Derivado por','text'],['motivo','Motivo de consulta','area'],['ant','Antecedentes','area'],['med','Medicación actual','area'],['aler','Alergias','text'],['dx','Diagnóstico o impresión','area'],['obs','Observaciones','area']],
+  /* ficha de admisión, por rubros. ['#',título] abre un rubro; el 4.º valor es una ayuda corta. */
+  FIELDS:[
+    ['#','Datos personales'],
+    ['nac','Fecha de nacimiento','date'],['dni','DNI','text'],['dom','Dirección','text'],['ocu','Ocupación / escolaridad','text'],
+    ['#','Contacto y convivencia'],
+    ['emer','Contacto de referencia','text','Nombre y vínculo (por ejemplo, Ana, madre).'],['tel2','Teléfono de contacto','tel','El de esa persona, para una urgencia.'],
+    ['convive','Con quién convive','text','Por ejemplo: con su pareja y dos hijos.'],['resp','Responsable o acompañante (menores)','text'],
+    ['#','Motivo de consulta'],
+    ['deriv','Derivado por','text','Quién lo derivó, si alguien lo hizo.'],['motivo','Motivo de consulta','area','Por qué viene, con sus palabras o las tuyas.'],['ant','Antecedentes','area','Tratamientos anteriores, internaciones, situaciones importantes.'],
+    ['#','Salud'],
+    ['med','Medicación habitual','area','Lo que toma habitualmente, como dato de referencia. La app no indica ni receta medicación.'],['aler','Alergias','text'],
+    ['dx','Diagnóstico o impresión','area','Tu impresión clínica o el diagnóstico, si lo hay.'],['obs','Observaciones','area']
+  ],
+  campos:()=>HC.FIELDS.filter(x=>x[0]!=='#'),
+  /* aclaración corta para cada sección de las notas, en palabras simples */
+  AYUDA:{
+    'Evolución':'Cómo estuvo la sesión y qué cambió desde la anterior.',
+    'Plan':'Qué sigue: objetivos, tareas o próximos pasos.',
+    'Motivo y evolución':'Por qué consulta y cómo viene desde la última vez.',
+    'Motivo de consulta':'Por qué consulta hoy.',
+    'Examen psíquico':'Cómo lo ves: ánimo, atención, lenguaje, pensamiento y conducta.',
+    'Examen físico':'Lo que observaste o mediste al revisarlo.',
+    'Diagnóstico':'Tu impresión o diagnóstico de hoy.',
+    'Indicaciones':'Lo que le indicaste o recomendaste (tratamiento, medicación, estudios, pautas).',
+    'Objetivo trabajado':'Qué te propusiste trabajar hoy.',
+    'Actividades':'Qué hicieron en la sesión.',
+    'Desempeño':'Cómo le fue: qué logró solo, qué con ayuda.',
+    'Tarea para casa':'Lo que tiene que practicar hasta la próxima.',
+    'Evaluación':'Lo que encontraste al evaluar (dolor, movilidad, fuerza).',
+    'Tratamiento realizado':'Lo que hiciste en la sesión.',
+    'Mediciones':'Peso, talla u otras medidas de hoy.',
+    'Plan alimentario':'Las pautas de alimentación que acordaron.',
+    'Orientaciones':'Sugerencias para la familia o la escuela.'
+  },
   noteHtml(n,folio){
     const secs=Object.entries(n.secs||{}).filter(([,v])=>v&&v.trim());
     const multi=secs.length>1||(secs[0]&&secs[0][0]!==HC.secs()[0]);
@@ -128,13 +161,13 @@ CX.def('hc',{
         const f=d.fi.f||{},q=norm(a.q||'');
         const folio=new Map(d.notes.slice().sort((x,y)=>x.at-y.at).map((n,i)=>[n._id,i+1]));
         const list=d.notes.slice().reverse().filter(n=>!q||norm(Object.values(n.secs||{}).join(' ')).includes(q));
-        const res=[['Motivo',f.motivo],['Diagnóstico',f.dx],['Medicación',f.med],['Alergias',f.aler]].filter(x=>x[1]);
+        const res=[['Motivo',f.motivo],['Convive con',f.convive],['Contacto',[f.emer,f.tel2].filter(Boolean).join(' · ')],['Diagnóstico',f.dx],['Medicación habitual',f.med],['Alergias',f.aler]].filter(x=>x[1]);
         return `<div class="top"><button class="lnk" data-act="x:back">‹ ${esc(first(p))}</button><button class="lnk" data-act="x:hc:docs" data-pid="${p.id}">Documentos</button></div>
         <h1 class="sm" style="margin-top:12px">Historia clínica</h1>
         <div class="sub">${esc(p.name)}${f.nac?' · '+HC.age(f.nac):''}${f.dni||p.dni?' · DNI '+esc(f.dni||p.dni):''}</div>
         ${d.bad?`<div class="banner warn"><b>Atención:</b> la nota del ${CX.fdate(d.bad.date)} no coincide con su huella de firma. Pudo haberse alterado fuera de la app.</div>`:''}
-        <div class="btns"><button data-act="x:hc:nota" data-pid="${p.id}">+ Nota</button><button class="sec" data-act="x:hc:ficha" data-pid="${p.id}">Ficha</button></div>
-        ${res.length?`<div class="box keep">${res.map(([k,v])=>`<div class="kv"><span>${k}</span><b style="white-space:pre-wrap">${esc(v)}</b></div>`).join('')}</div>`:`<p class="mut">Completá la ficha con el motivo de consulta, antecedentes y medicación para tenerlos siempre a la vista.</p>`}
+        <div class="btns"><button data-act="x:hc:nota" data-pid="${p.id}">+ Nota</button><button class="sec" data-act="x:hc:ficha" data-pid="${p.id}">Ficha de admisión</button></div>
+        ${res.length?`<div class="box keep">${res.map(([k,v])=>`<div class="kv"><span>${k}</span><b style="white-space:pre-wrap">${esc(v)}</b></div>`).join('')}</div>`:`<p class="mut">Completá la ficha de admisión (contacto, con quién convive, motivo de consulta, medicación habitual) para tenerla siempre a la vista.</p>`}
         ${d.notes.length>5?`<input type="search" data-xinp="hc:q" value="${esc(a.q||'')}" placeholder="Buscar en las notas" autocomplete="off" style="margin-top:8px">`:''}
         <h3 class="sec">${d.notes.length} registro${d.notes.length===1?'':'s'}</h3>
         <div id="hclist">${list.map(n=>HC.noteHtml(n,folio.get(n._id))).join('')||`<div class="empty">${q?'Ninguna nota coincide.':'Todavía no hay notas. Cargá la primera con "+ Nota".'}</div>`}</div>
@@ -157,7 +190,7 @@ CX.def('hc',{
       const last=m.last;
       return `<h1 class="sm">${esc(p.name)}</h1><div class="sub">${m.tipo==='acl'?'Aclaración sobre la nota del '+CX.fdate(m.refDate):esc(capital(longDate(m.date)))+(m.time?' · '+esc(m.time):'')}</div>
       <form data-form="x:hc:nota">
-      ${keys.map((k,i)=>`${keys.length>1?`<label>${esc(k)}</label>`:'<div style="height:12px"></div>'}<textarea class="auto keep" name="s${i}" data-hcsec="${esc(k)}" data-xinp="hc:draft" rows="${keys.length>1?3:7}" placeholder="${keys.length>1?'':'Escribí o dictá la evolución…'}"${i===0?' autofocus':''}>${esc(dr[k]||'')}</textarea>`).join('')}
+      ${keys.map((k,i)=>`${keys.length>1?`<label>${esc(k)}</label>${HC.AYUDA[k]?`<div class="mut" style="font-size:.82rem;margin:-2px 0 4px">${esc(HC.AYUDA[k])}</div>`:''}`:'<div style="height:12px"></div>'}<textarea class="auto keep" name="s${i}" data-hcsec="${esc(k)}" data-xinp="hc:draft" rows="${keys.length>1?3:7}" placeholder="${keys.length>1?'':'Escribí o dictá la evolución…'}"${i===0?' autofocus':''}>${esc(dr[k]||'')}</textarea>`).join('')}
       ${last&&!m.id?`<div class="phr"><button type="button" class="pill on" data-act="x:hc:copiar">Copiar la anterior</button></div>`:''}<div id="phrs">${HC.phrHtml()}</div>
       ${last?`<details class="more"><summary>Ver la nota anterior (${CX.fdate(last.date)})</summary><div class="box keep" style="white-space:pre-wrap">${Object.entries(last.secs||{}).filter(([,v])=>v).map(([k,v])=>(Object.keys(last.secs).length>1?esc(k)+': ':'')+esc(v)).join('\n')}</div></details>`:''}
       ${m.tipo==='acl'||m.id?'':`<details class="more"><summary>Fecha: ${CX.fdate(m.date)} · cambiar</summary><div class="grid2"><div><label>Fecha</label><input type="date" name="date" value="${m.date}" max="${today()}"></div><div><label>Hora</label><input type="time" name="time" value="${esc(m.time||'')}"></div></div></details>`}
@@ -174,8 +207,9 @@ CX.def('hc',{
     },
     ficha(m){
       const f=m.fi.f||{},p=pat(m.pid);
-      return `<h1 class="sm">Ficha de ${esc(first(p))}</h1><form data-form="x:hc:ficha">
-      ${HC.FIELDS.map(([k,l,t])=>`<label>${l}</label>${t==='area'?`<textarea name="${k}" rows="2" class="keep">${esc(f[k])}</textarea>`:`<input type="${t}" name="${k}" value="${esc(f[k]||(k==='dni'?p.dni:''))}">`}`).join('')}
+      return `<h1 class="sm">Ficha de admisión</h1><div class="sub">${esc(p.name)}${p.phone?' · Tel. '+esc(p.phone):''}</div>
+      <p class="mut" style="font-size:.85rem">Nombre y teléfono del paciente se cambian en su ficha de Pacientes.</p><form data-form="x:hc:ficha">
+      ${HC.FIELDS.map(([k,l,t,h])=>k==='#'?`<h3 class="sec">${esc(l)}</h3>`:`<label>${l}</label>${h?`<div class="mut" style="font-size:.82rem;margin:-2px 0 4px">${esc(h)}</div>`:''}${t==='area'?`<textarea name="${k}" rows="2" class="keep">${esc(f[k])}</textarea>`:`<input type="${t}" name="${k}" value="${esc(f[k]||(k==='dni'?p.dni:''))}">`}`).join('')}
       ${CX.btns()}</form>${(m.fi.hist||[]).length?`<p class="mut">Modificada ${m.fi.hist.length} ${m.fi.hist.length===1?'vez':'veces'}. Las versiones anteriores quedan guardadas.</p>`:''}`;
     },
     docs(m){
@@ -288,7 +322,7 @@ CX.def('hc',{
       const notes=(await HC.notes(p.id)).sort((a,b)=>a.at-b.at),fi=await HC.ficha(p.id),f=fi.f||{};
       const abiertas=notes.filter(n=>!n.closed).length;
       const body=`<h1>Historia clínica</h1><div class="meta">${CX.profLine()}</div>${CX.cfg('panel').dom?`<div class="meta">${esc(CX.cfg('panel').dom)}</div>`:''}
-      <h2>Datos del paciente</h2><table>${[['Nombre',p.name],...HC.FIELDS.map(([k,l,t])=>[l,t==='date'?CX.fdate(f[k]):f[k]||(k==='dni'?p.dni:'')])].filter(r=>r[1]).map(r=>`<tr><th style="width:32%">${esc(r[0])}</th><td class="pre">${esc(r[1])}</td></tr>`).join('')}</table>
+      <h2>Datos del paciente</h2><table>${[['Nombre',p.name],['Teléfono',p.phone],...HC.campos().map(([k,l,t])=>[l,t==='date'?CX.fdate(f[k]):f[k]||(k==='dni'?p.dni:'')])].filter(r=>r[1]).map(r=>`<tr><th style="width:32%">${esc(r[0])}</th><td class="pre">${esc(r[1])}</td></tr>`).join('')}</table>
       <h2>Registros (${notes.length})</h2>
       ${notes.map((n,i)=>`<div class="box"><b>Folio ${i+1} · ${CX.fdate(n.date)}${n.time?' '+esc(n.time):''}${n.tipo==='acl'?' · Aclaración sobre la nota del '+CX.fdate(n.refDate):n.tipo==='cons'?' · Consentimiento':''}</b>
       ${Object.entries(n.secs||{}).filter(([,v])=>v&&v.trim()).map(([k,v])=>`<div class="pre"><i>${esc(k)}:</i> ${esc(v.trim())}</div>`).join('')}
@@ -317,7 +351,7 @@ CX.def('hc',{
     async nota(v,f){await HC.store(f,false);CX.ui.modal=null;await save();await CX.refresh();toast('Nota guardada')},
     async ficha(v){
       const m=CX.ui.modal,fi=m.fi,nf={};
-      for(const [k] of HC.FIELDS)if((v[k]||'').trim())nf[k]=v[k].trim();
+      for(const [k] of HC.campos())if((v[k]||'').trim())nf[k]=v[k].trim();
       if(JSON.stringify(nf)!==JSON.stringify(fi.f||{})){
         if(Object.keys(fi.f||{}).length)(fi.hist=fi.hist||[]).push({t:Date.now(),f:fi.f});
         fi.f=nf;await CX.vault.put('ficha',m.pid,{f:fi.f,hist:fi.hist||[]},'ficha-'+m.pid);await save();
