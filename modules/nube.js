@@ -188,7 +188,7 @@ CX.def('nube',{
       async load(){const m=NUBE.meta();let p={};if(!m.on){p=await NUBE.providers();await NUBE.session()}return {p}},
       view(a,d){
         const m=NUBE.meta();
-        if(m.on)return CX.head('Modo online')+`
+        if(m.on)return CX.head('Modo online')+(typeof LIC!=='undefined'?LIC.avisoNube():'')+`
         <div class="sub" style="margin-top:14px">Cuenta</div><div class="med keep">${esc(m.email||'Conectada')}</div>
         <div class="box" id="nubest">${NUBE.statusHtml()}</div>
         <div class="btns"><button data-act="x:nube:ahora">Sincronizar ahora</button><button class="sec" data-act="x:nube:salir">Desconectar</button></div>
@@ -199,7 +199,7 @@ CX.def('nube',{
         <h3 class="sec">Zona de riesgo</h3>
         <button class="dng" data-act="x:nube:borrar">Borrar mi cuenta y mis datos de la nube</button>
         <p class="mut">Los datos de este dispositivo no se tocan.</p>`;
-        return CX.head('Modo online')+`<p class="sub">Guardá una copia cifrada en la nube y usá Consultorio en el celular, la tablet y la computadora a la vez.</p>
+        return CX.head('Modo online')+(typeof LIC!=='undefined'?LIC.avisoNube():'')+`<p class="sub">Guardá una copia cifrada en la nube y usá Consultorio en el celular, la tablet y la computadora a la vez.</p>
         <div class="box"><div class="kv"><span>Cifrado</span><b>En tu dispositivo, con tu clave</b></div><div class="kv"><span>Quién puede leerlo</span><b>Solo vos</b></div><div class="kv"><span>Sin internet</span><b>Sigue funcionando</b></div></div>
         ${NUBE.user?`<div class="banner">Entraste como <b class="keep">${esc(NUBE.user.email||'tu cuenta')}</b>.<div class="row"><button class="sm" data-act="x:nube:activar">Activar en este dispositivo</button><button class="sec sm" data-act="x:nube:salir">Usar otra cuenta</button></div></div>`
         :`<h3 class="sec">Entrá con tu cuenta</h3>${NUBE.loginHtml(d.p,a)}`}

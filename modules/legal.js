@@ -12,7 +12,7 @@ const LEGAL={
 <h2>2. Quién la ofrece</h2>
 <p>La desarrolla y ofrece Abel García, a título personal, desde Argentina ("el desarrollador"). Contacto: ${LEGAL.CONTACTO}.</p>
 <h2>3. Licencia de uso</h2>
-<p>Podés usar la aplicación para tu práctica profesional. El código y el diseño son del desarrollador; no podés revenderla ni presentarla como propia. La agenda, los pacientes y la historia clínica son gratuitos; los módulos pagos y el modo online se usan con una prueba gratis y después con una suscripción (punto 8).</p>
+<p>Podés usar la aplicación para tu práctica profesional. El código y el diseño son del desarrollador; no podés revenderla ni presentarla como propia. La agenda, los pacientes y la historia clínica son gratuitos; los módulos pagos y el modo nube se usan con una prueba gratis y después con un pago único o una suscripción (punto 8).</p>
 <h2>4. Tu responsabilidad profesional</h2>
 <ul>
 <li>Sos la única persona responsable de los registros que cargás, de su exactitud y de tu ejercicio profesional, que se rige por las leyes de tu profesión y las normas de tu colegio o consejo.</li>
@@ -29,14 +29,16 @@ const LEGAL={
 <p>En el modo sin conexión todo queda en tu dispositivo. En el modo online, una copia cifrada se guarda en un servidor para que la uses en varios dispositivos; se cifra en tu dispositivo antes de salir, y el desarrollador no puede leerla. El modo online puede interrumpirse por mantenimiento o por causas ajenas; por eso las copias de seguridad siguen siendo necesarias.</p>
 <h2>7. Facturación</h2>
 <p>La aplicación prepara los datos de tus comprobantes y guarda sus números, pero la emisión se hace en ARCA. Verificar los datos, emitir en término y cumplir con tus obligaciones fiscales es tu responsabilidad. Los recibos que genera la aplicación son constancias de pago y no reemplazan a la factura.</p>
-<h2>8. Prueba gratis y suscripción</h2>
+<h2>8. Prueba gratis, pago único y suscripción</h2>
 <ul>
-<li><b>Prueba:</b> desde el primer uso tenés ${LIC.TRIAL_DIAS} días para usar toda la aplicación, incluidos los módulos pagos y el modo online, sin pagar ni dar datos de pago.</li>
-<li><b>Qué es pago:</b> los módulos marcados como pagos en Panel → Prueba y suscripción y el modo online. La agenda, los pacientes, la historia clínica y las copias de seguridad son siempre gratis.</li>
-<li><b>Suscripción:</b> el precio, el período y la forma de pago se informan antes de contratar. Al pagar recibís un código que activa la suscripción hasta la fecha que indica; para seguir, se renueva cada período. Podés darla de baja cuando quieras, por el mismo medio por el que la contrataste o escribiendo a ${LEGAL.CONTACTO}, y deja de renovarse desde el período siguiente.</li>
-<li><b>Arrepentimiento:</b> podés revocar la contratación dentro de los 10 días corridos desde que la hiciste, sin costo ni explicación (Ley 24.240, art. 34).</li>
-<li><b>Si la prueba o la suscripción terminan, tus datos no se borran ni se bloquean.</b> Siguen en tu dispositivo y los podés ver, imprimir y exportar en la copia de seguridad. Lo que se pausa es la carga de datos nuevos en los módulos pagos y la sincronización del modo online. Después del vencimiento hay ${LIC.GRACIA_DIAS} días de gracia con todo funcionando.</li>
-<li>Los aportes voluntarios siguen siendo posibles y no reemplazan a la suscripción.</li>
+<li><b>Prueba:</b> desde el primer uso tenés ${LIC.TRIAL_DIAS} días para usar toda la aplicación, incluidos los módulos pagos y el modo nube, sin pagar ni dar datos de pago.</li>
+<li><b>Siempre gratis:</b> la agenda, los pacientes, la historia clínica y las copias de seguridad.</li>
+<li><b>Pago único (modo local):</b> pagás una sola vez y podés usar en tu dispositivo todos los módulos pagos, incluidos los que se agreguen más adelante. No incluye el modo nube.</li>
+<li><b>Suscripción (modo nube):</b> pagás por período y podés usar el modo nube (tus datos cifrados en una base de datos, con resguardo y sincronización entre dispositivos) y todos los módulos, actuales y futuros, mientras la suscripción esté al día. Podés darla de baja cuando quieras, por el mismo medio por el que la contrataste o escribiendo a ${LEGAL.CONTACTO}, y deja de renovarse desde el período siguiente.</li>
+<li><b>Precios y forma de pago:</b> se informan antes de contratar. Al pagar recibís un código que activa el plan; el de la suscripción indica hasta qué fecha vale.</li>
+<li><b>Arrepentimiento:</b> podés revocar la compra o la suscripción dentro de los 10 días corridos desde que la hiciste, sin costo ni explicación (Ley 24.240, art. 34).</li>
+<li><b>Si la prueba o la suscripción terminan, tus datos no se borran ni se bloquean.</b> Siguen en tu dispositivo y los podés ver, imprimir y exportar en la copia de seguridad. Lo que se pausa es la carga de datos nuevos en los módulos pagos y la sincronización del modo nube. Después del vencimiento de la suscripción hay ${LIC.GRACIA_DIAS} días de gracia con todo funcionando.</li>
+<li>Los aportes voluntarios siguen siendo posibles y no reemplazan al pago único ni a la suscripción.</li>
 </ul>
 <h2>9. Sin garantías</h2>
 <p>La aplicación se ofrece "como está". Se hace el mayor esfuerzo para que funcione bien, pero puede tener errores o dejar de estar disponible. En la medida en que la ley lo permita, el desarrollador no responde por pérdida de datos, lucro cesante ni daños derivados del uso o de la imposibilidad de uso. Nada de esto limita los derechos que las normas de defensa del consumidor te reconozcan y que no puedan renunciarse.</p>
@@ -71,7 +73,7 @@ const LEGAL={
 <h2>5. Qué sale de tu dispositivo</h2>
 <p>Nada sale por su cuenta, salvo la copia cifrada del modo online si lo activás. Lo demás sale solo cuando vos lo decidís: copias de seguridad (cifradas), archivos de Excel, impresiones y PDF (<b>sin cifrar</b>: cuidá a quién se los das), mensajes de WhatsApp (se abren con el texto listo y los enviás vos) y enlaces a ARCA o a los medios de aporte.</p>
 <h2>5 bis. Suscripción</h2>
-<p>Si te suscribís, el pago lo procesa el medio de pago que elijas (por ejemplo, Mercado Pago), con su propia política de privacidad. El desarrollador recibe tu nombre o email, el período pagado y el estado del pago, para emitirte el código y la factura. Nunca recibe los datos de tu tarjeta ni los datos de tus pacientes.</p>
+<p>Si comprás o te suscribís, el pago lo procesa el medio de pago que elijas (por ejemplo, Mercado Pago), con su propia política de privacidad. El desarrollador recibe tu nombre o email, el período pagado y el estado del pago, para emitirte el código y la factura. Nunca recibe los datos de tu tarjeta ni los datos de tus pacientes.</p>
 <h2>6. Terceros</h2>
 <p>La aplicación está alojada en GitHub Pages, que recibe datos técnicos de tu conexión (como la dirección IP), pero no tus registros. No hay analíticas, publicidad ni cookies de seguimiento. Al usar WhatsApp, Google, Facebook, Mercado Pago u otros servicios enlazados rigen sus propias políticas.</p>
 <h2>7. Conservación</h2>

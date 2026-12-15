@@ -14,7 +14,7 @@ label{font-size:.85rem;color:#6d756f;display:block;margin-top:12px}.ok{color:#2b
 <label><input type="checkbox" id="rem" style="width:auto"> Recordarla en este navegador (solo en tu computadora personal)</label>
 <button class="sec" id="forget" type="button">Olvidar la clave guardada</button></div>
 <div class="box"><b>2. Datos del cliente</b>
-<label>Tipo de código</label><select id="tipo" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0"><option value="sus">Suscripción (vence en una fecha)</option><option value="mod">Licencia de módulos (elegí cuáles)</option><option value="lic">Licencia de TODOS los módulos</option><option value="don">Aporte voluntario</option></select>
+<label>Tipo de código</label><select id="tipo" style="font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0"><option value="lic">Pago único: modo local con todos los módulos (sin vencimiento)</option><option value="sus">Suscripción: modo nube + todos los módulos (vence en una fecha)</option><option value="mod">Licencia de módulos sueltos (elegí cuáles)</option><option value="don">Aporte voluntario</option></select>
 <div id="modsw"><label>Módulos incluidos (ids separados por coma: cobros, os, hc, fac, agenda, nube)</label><input id="mods" placeholder="cobros, os"></div>
 <div id="susw"><label>Vence el (último día de la suscripción)</label><input id="h" type="date"></div>
 <label>Nombre o email del cliente</label><input id="n" placeholder="Lic. Ana Pérez">
@@ -46,8 +46,8 @@ $('gen').onclick=async()=>{
 };
 $('copy').onclick=async()=>{
   if(!$('out').value)return;
-  const msg=$('tipo').value==='sus'?'¡Gracias por suscribirte a Consultorio! Tu suscripción vale hasta el '+$('h').value.split('-').reverse().join('/')+'. Para activarla entrá a Panel → Prueba y suscripción y pegá este código:\n\n'+$('out').value
-    :$('tipo').value!=='don'?'¡Gracias por tu compra de Consultorio! Para activar tu licencia entrá a Panel → Prueba y suscripción y pegá este código:\n\n'+$('out').value:'¡Gracias por tu aporte a Consultorio! Para que la app no te lo vuelva a pedir, entrá a Panel → Apoyar Consultorio y pegá este código:\n\n'+$('out').value;
+  const msg=$('tipo').value==='sus'?'¡Gracias por suscribirte a Consultorio! Tu suscripción (modo nube y todos los módulos) vale hasta el '+$('h').value.split('-').reverse().join('/')+'. Para activarla entrá a Panel → Prueba, pago único y suscripción y pegá este código:\n\n'+$('out').value
+    :$('tipo').value!=='don'?($('tipo').value==='lic'?'¡Gracias por tu compra de Consultorio! Tu pago único habilita todos los módulos en modo local, también los que salgan. ':'¡Gracias por tu compra de Consultorio! ')+'Para activarla entrá a Panel → Prueba, pago único y suscripción y pegá este código:\n\n'+$('out').value:'¡Gracias por tu aporte a Consultorio! Para que la app no te lo vuelva a pedir, entrá a Panel → Apoyar Consultorio y pegá este código:\n\n'+$('out').value;
   try{await navigator.clipboard.writeText(msg);$('copy').textContent='Copiado'}catch(_){prompt('Copiá:',msg)}
 };
 </script></body></html>
