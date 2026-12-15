@@ -102,7 +102,7 @@ const LIC={
   },
   comprar(){
     return LIC.LINK_UNICO||LIC.LINK_MES||LIC.LINK_ANIO
-      ?'<p class="mut">Después del pago te llega un código para pegar acá abajo.</p>'
+      ?`<p class="mut">Después del pago te mando un código al mail de tu cuenta de Mercado Pago, para pegar acá abajo. Si no te llega en 24 horas, escribime a <b>${esc(LEGAL.CONTACTO)}</b>.</p>`
       :`<p class="mut">Para comprar o suscribirte escribí a <b>${esc(LEGAL.CONTACTO)}</b> y te mandamos el código.</p>`;
   },
   /* aviso en la pantalla del modo nube */
