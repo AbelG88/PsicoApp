@@ -8,8 +8,8 @@ Lo que sigue solo lo puede hacer el dueño de las cuentas. Sin estos pasos, el m
 
 Supabase → proyecto Consultorio → **Authentication → URL Configuration**:
 
-- **Site URL:** `https://abelg88.github.io/PsicoApp/`
-- **Redirect URLs:** agregar `https://abelg88.github.io/PsicoApp/` (y `http://localhost:8000/` para probar en local).
+- **Site URL:** `https://orbita-consultorio.pages.dev/`
+- **Redirect URLs:** agregar `https://orbita-consultorio.pages.dev/` y, mientras dure la mudanza, `https://abelg88.github.io/PsicoApp/` (y `http://localhost:8000/` para probar en local).
 
 ## 2. Entrar con Google
 

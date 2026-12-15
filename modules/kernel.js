@@ -421,17 +421,22 @@ CX.backup=async function(share){
   toast(canShare?'Copia lista: guardala en Drive, tu mail o WhatsApp (a vos mismo).':'La copia quedó en Descargas de este teléfono. Pasala a Drive, mail o WhatsApp: si perdés el teléfono, se pierde también.');
 };
 CX.restore=async function(file){
+  let txt;try{txt=await file.text()}catch(_){alert('El archivo no es una copia válida.');return}
+  return CX.restoreText(txt);
+};
+/* restaura una copia (texto JSON); ask=false: sin preguntar (lo usa la mudanza cuando no hay datos) */
+CX.restoreText=async function(txt,ask){
   try{
-    const o=JSON.parse(await file.text());
+    const o=JSON.parse(txt);
     const core=o.v===2?o.core:o;
     if(!core||!core.salt||!core.iv||!core.ct)throw 0;
     if(o.v===2&&!Array.isArray(o.vault))throw 0;
-    if(!confirm('Esto reemplaza todos los datos actuales por los de la copia. Después te va a pedir, una sola vez, la clave de cifrado de esa copia. ¿Seguir?'))return;
+    if(ask!==false&&!confirm('Esto reemplaza todos los datos actuales por los de la copia. Después te va a pedir, una sola vez, la clave de cifrado de esa copia. ¿Seguir?'))return false;
     localStorage.setItem(LS,JSON.stringify(core));
     if(await CX.vault.open()||CX.vault.ok)await CX.vault.replace(o.v===2?o.vault.map(r=>({...r,dirty:1})):[]);
     localStorage.setItem('cx_keepvault','1');CX.touch();
-    lock();
-  }catch(_){alert('El archivo no es una copia válida.')}
+    lock();return true;
+  }catch(_){alert('El archivo no es una copia válida.');return false}
 };
 
 /* ---------- estilos propios ---------- */

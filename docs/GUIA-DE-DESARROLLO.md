@@ -127,7 +127,7 @@ La prueba online necesita un usuario de prueba con contraseña, creado a mano en
 
 ## 6. Modo online: puesta en marcha
 
-Ver [MODO-ONLINE.md](MODO-ONLINE.md). En resumen: proyecto de Supabase con `schema.sql` aplicado, Site URL y Redirect URL apuntando a `https://abelg88.github.io/PsicoApp/`, proveedores Google y Facebook habilitados con sus credenciales, y SMTP propio para el email. Para vender el modo online hay que pasar a **Supabase Pro**.
+Ver [MODO-ONLINE.md](MODO-ONLINE.md). En resumen: proyecto de Supabase con `schema.sql` aplicado, Site URL y Redirect URL apuntando a `https://orbita-consultorio.pages.dev/`, proveedores Google y Facebook habilitados con sus credenciales, y SMTP propio para el email. Para vender el modo online hay que pasar a **Supabase Pro**.
 
 ## 7. Dónde está cada cosa (índice rápido)
 

@@ -2,7 +2,7 @@
 
 App para el consultorio: turnos, cobros y deudas. Funciona en el celular, sin internet y sin cuentas.
 
-**Usarla:** https://abelg88.github.io/PsicoApp/
+**Usarla:** https://orbita-consultorio.pages.dev/ (antes estaba en abelg88.github.io/PsicoApp/; esa dirección ahora solo muestra el aviso para pasar los datos)
 
 ## Versión 2: una suite por módulos
 

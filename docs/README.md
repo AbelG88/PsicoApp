@@ -16,7 +16,7 @@ Esta carpeta explica cómo está hecha la app y cómo funciona cada parte. Empez
 
 ## La app en un párrafo
 
-PsicoApp (nombre en pantalla: **Consultorio**) es una PWA, es decir una página web instalable en el celular, para profesionales de la salud independientes. Organiza turnos, pacientes, cobros, obras sociales, facturación e historia clínica. No tiene servidor propio ni paso de compilación: son archivos estáticos (`index.html` más módulos `.js`) publicados en GitHub Pages. Los datos viven cifrados en el dispositivo. Opcionalmente, el **modo online** sincroniza una copia cifrada entre dispositivos usando Supabase.
+PsicoApp (nombre en pantalla: **Consultorio**) es una PWA, es decir una página web instalable en el celular, para profesionales de la salud independientes. Organiza turnos, pacientes, cobros, obras sociales, facturación e historia clínica. No tiene servidor propio ni paso de compilación: son archivos estáticos (`index.html` más módulos `.js`) publicados en Cloudflare Pages (orbita-consultorio.pages.dev, se publica solo desde main). Los datos viven cifrados en el dispositivo. Opcionalmente, el **modo online** sincroniza una copia cifrada entre dispositivos usando Supabase.
 
 ## Vocabulario que se repite
 
@@ -27,3 +27,7 @@ PsicoApp (nombre en pantalla: **Consultorio**) es una PWA, es decir una página 
 - **Bóveda**: registros cifrados uno por uno en IndexedDB (historia clínica).
 - **Gancho** (*slot*): un lugar de una pantalla donde los módulos activos pueden agregar contenido.
 - **Dispositivo** vs **con clave**: dos formas de proteger los datos locales (ver Seguridad).
+
+## Mudanza de dirección (diciembre 2026)
+
+La app pasó de `https://abelg88.github.io/PsicoApp/` a `https://orbita-consultorio.pages.dev/`. Como los datos quedan guardados en el navegador por dirección, `modules/mudanza.js` muestra en la dirección vieja el aviso "Pasar mis datos": arma la copia cifrada y la manda a la nueva por `postMessage` (solo entre esos dos orígenes). La nueva la restaura y pide la clave de cifrado una vez. Quien entra a la dirección vieja sin datos va directo a la nueva. Cuando todos se hayan mudado, el repo pasa a privado y GitHub Pages deja de servir la dirección vieja.
